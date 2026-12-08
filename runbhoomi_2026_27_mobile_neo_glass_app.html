@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RUNBHOOMI 2026-27 — ARKA JAIN University Annual Sports Meet</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==========================================================================
+       FROSTED LIGHT NEO-GLASS DESIGN TOKENS (Glassmorphism × Neomorphism)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #e4e9f2;
+      --bg-shell: #e8edf5;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Frosted Glass Surfaces */
+      --glass-surface: rgba(255, 255, 255, 0.68);
+      --glass-elevated: rgba(255, 255, 255, 0.84);
+      --glass-well: rgba(208, 217, 232, 0.48);
+
+      /* Specular Borders (Top-Left Lit, Bottom-Right Shaded) */
+      --border-lit: rgba(255, 255, 255, 0.95);
+      --border-shade: rgba(148, 163, 184, 0.36);
+
+      /* Dual-Directional Neomorphic Shadows */
+      --shadow-light: rgba(255, 255, 255, 0.92);
+      --shadow-dark: rgba(136, 152, 178, 0.44);
+
+      /* Concave Inset Shadows */
+      --inset-dark: rgba(136, 152, 178, 0.50);
+      --inset-light: rgba(255, 255, 255, 0.94);
+
+      /* Department Official Dress Codes */
+      --dept-soet: #ef4444; /* Red - Engineering & IT */
+      --dept-socm: #10b981; /* Green - Commerce & Management */
+      --dept-sohl: #64748b; /* White/Slate - Humanities, Law, Biotech, Optometry, Emversity */
+      --dept-sopn: #3b82f6; /* Blue - Pharmacy & Nursing */
+      --dept-fac:  #f59e0b; /* Yellow/Amber - Faculty */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #dce3ef 0%, #e9eef6 50%, #d8e1ee 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ==========================================================================
+       MOBILE-FIRST VIEWPORT SHELL (Full-bleed on Mobile, Centered Phone Frame on PC)
+       ========================================================================== */
+    .mobile-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-shell);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 16px 0;
+      }
+      .mobile-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 36px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        box-shadow:
+          -14px -14px 32px rgba(255, 255, 255, 0.85),
+          18px 22px 44px rgba(125, 143, 173, 0.45);
+      }
+    }
+
+    /* Ambient Colored Mesh Orbs inside Mobile Shell for Frosted Refraction */
+    .mesh-backdrop {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .mesh-backdrop {
+        border-radius: 36px;
+        top: 16px;
+        bottom: 16px;
+      }
+    }
+
+    .mesh-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(62px);
+      opacity: 0.42;
+      animation: blobFloat 18s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, #60a5fa, #93c5fd);
+      top: -40px;
+      left: -50px;
+    }
+
+    .blob-2 {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, #f87171, #fca5a5);
+      top: 280px;
+      right: -60px;
+      animation-delay: -5s;
+    }
+
+    .blob-3 {
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, #34d399, #6ee7b7);
+      bottom: 80px;
+      left: -40px;
+      animation-delay: -10s;
+    }
+
+    @keyframes blobFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, 28px) scale(1.08); }
+    }
+
+    /* ==========================================================================
+       NEO-GLASS CORE SURFACES (Convex Cards, Concave Wells, Tactile Buttons)
+       ========================================================================== */
+    .ng-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border-top: 1px solid var(--border-lit);
+      border-left: 1px solid var(--border-lit);
+      border-right: 1px solid var(--border-shade);
+      border-bottom: 1px solid var(--border-shade);
+      box-shadow:
+        -6px -6px 14px var(--shadow-light),
+        7px 8px 18px var(--shadow-dark);
+    }
+
+    .ng-well {
+      background: var(--glass-well);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-shade);
+      border-left: 1px solid var(--border-shade);
+      border-right: 1px solid var(--border-lit);
+      border-bottom: 1px solid var(--border-lit);
+      box-shadow:
+        inset 3px 3px 7px var(--inset-dark),
+        inset -3px -3px 7px var(--inset-light);
+    }
+
+    .ng-btn {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-lit);
+      border-left: 1px solid var(--border-lit);
+      border-right: 1px solid var(--border-shade);
+      border-bottom: 1px solid var(--border-shade);
+      box-shadow:
+        -4px -4px 10px var(--shadow-light),
+        5px 5px 12px var(--shadow-dark);
+      transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ng-btn:active,
+    .ng-btn.is-active {
+      transform: scale(0.97);
+      background: var(--glass-well);
+      border-top: 1px solid var(--border-shade);
+      border-left: 1px solid var(--border-shade);
+      border-right: 1px solid var(--border-lit);
+      border-bottom: 1px solid var(--border-lit);
+      box-shadow:
+        inset 3px 3px 6px var(--inset-dark),
+        inset -2px -2px 6px var(--inset-light);
+    }
+
+    .ng-cta {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.75);
+      border-left: 1px solid rgba(255, 255, 255, 0.65);
+      border-right: 1px solid rgba(15, 23, 42, 0.25);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.35);
+      box-shadow:
+        -4px -4px 12px var(--shadow-light),
+        6px 8px 16px rgba(37, 99, 235, 0.32);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ng-cta:active {
+      transform: scale(0.97);
+      box-shadow: inset 3px 3px 8px rgba(15, 23, 42, 0.45);
+    }
+
+    /* Hide scrollbars cleanly for horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Live Pulse Indicator */
+    @keyframes livePing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: livePing 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Refractive Mesh Layer -->
+  <div class="mesh-backdrop" aria-hidden="true">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+  </div>
+
+  <!-- ========================================================================
+       MOBILE-FIRST APPLICATION SHELL
+       ======================================================================== -->
+  <div class="mobile-shell z-10">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ======================================================================
+         1. STICKY TOP HEADER + GLOBAL FUZZY SEARCH BAR
+         ====================================================================== -->
+    <header class="sticky top-0 z-30 px-4 pt-3.5 pb-3 backdrop-blur-xl bg-[#e8edf5]/80 border-b border-white/80">
+      <!-- University & Event Title Bar -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <!-- JGI / AJU Emblem -->
+          <div class="w-10 h-10 rounded-2xl ng-card flex flex-col items-center justify-center shrink-0 relative overflow-hidden">
+            <span class="font-display font-extrabold text-xs tracking-tighter text-slate-900 leading-none">AJU</span>
+            <span class="text-[8px] font-bold text-red-600 tracking-widest leading-none mt-0.5">JGI</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display font-extrabold text-base tracking-tight text-slate-900 leading-none">
+                RUNBHOOMI <span class="text-blue-600">2K26</span>
+              </h1>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-400/25 border border-amber-500/40 text-[9px] font-bold text-amber-800 uppercase">
+                NAAC A
+              </span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-600 mt-0.5">
+              ARKA JAIN University • 21–23 Dec 2026
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Live Pill -->
+        <button type="button" onclick="switchView('scoreboard')" class="ng-btn rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
+          <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+          <span>LIVE</span>
+        </button>
+      </div>
+
+      <!-- Concave-Inset Global Fuzzy Search Bar -->
+      <div class="relative">
+        <div class="ng-well rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 shrink-0"></i>
+          <input
+            id="global-fuzzy-search"
+            type="text"
+            autocomplete="off"
+            placeholder="Fuzzy search sports, rules, SOET, players, scores..."
+            aria-label="Fuzzy search sports, rules, departments, players, or scores"
+            class="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none"
+          />
+          <button id="clear-search-btn" type="button" aria-label="Clear search" class="hidden text-slate-500 hover:text-slate-800 p-0.5">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Instant Fuzzy Search Results Dropdown Overlay -->
+        <div id="fuzzy-results-panel" class="hidden absolute left-0 right-0 top-full mt-2 ng-card rounded-2xl p-2.5 max-h-[66vh] overflow-y-auto shadow-2xl z-50 border border-white">
+          <div class="flex items-center justify-between px-2 pb-1.5 mb-1.5 border-b border-slate-300/50">
+            <span id="fuzzy-match-count" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">0 Matches</span>
+            <span class="text-[10px] text-blue-600 font-semibold">Tap to jump directly</span>
+          </div>
+          <div id="fuzzy-results-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN SCROLLABLE CONTENT VIEWPORT
+         ====================================================================== -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-5 relative z-10">
+
+      <!-- ====================================================================
+           PAGE 1: LANDING PAGE (Events, Rules, Coordinators & Standings Hub)
+           ==================================================================== -->
+      <section id="view-home" class="view-section active space-y-5">
+
+        <!-- Hero Banner Card -->
+        <div class="ng-card rounded-3xl p-5 relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ng-well text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                <i data-lucide="trophy" class="w-3 h-3 text-amber-500"></i>
+                Annual Sports Meet 2026-27
+              </span>
+              <h2 class="font-display font-extrabold text-2xl tracking-tight text-slate-900 leading-tight">
+                Play • Compete • Excel
+              </h2>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                4 Schools competing across 31 events. Nomination deadline: <strong class="text-slate-800">13th Dec 2026</strong>.
+              </p>
+            </div>
+            <!-- Countdown Pill -->
+            <div class="ng-well rounded-2xl px-3 py-2 text-center shrink-0">
+              <span class="font-display font-extrabold text-lg text-blue-600 block leading-none">16</span>
+              <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Days Left</span>
+            </div>
+          </div>
+
+          <!-- Quick Scoring Rule Strip -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-white/70 text-center">
+            <div class="ng-well rounded-xl py-2 px-1.5">
+              <span class="text-[9px] font-bold uppercase text-slate-500 block">Team Win</span>
+              <span class="font-display font-extrabold text-sm text-emerald-600">+100 Pts</span>
+            </div>
+            <div class="ng-well rounded-xl py-2 px-1.5">
+              <span class="text-[9px] font-bold uppercase text-slate-500 block">Indiv. Win</span>
+              <span class="font-display font-extrabold text-sm text-blue-600">+20 Pts</span>
+            </div>
+            <div class="ng-well rounded-xl py-2 px-1.5">
+              <span class="text-[9px] font-bold uppercase text-slate-500 block">March Past</span>
+              <span class="font-display font-extrabold text-sm text-amber-600">Up to +50</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Dress-Code Filter Pills (From Brochure Page 4) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">School Dress Codes & Filter</span>
+            <button type="button" onclick="openGeneralRulesModal()" class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3 h-3"></i>
+              General Rules
+            </button>
+          </div>
+
+          <div id="dept-filter-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+            <button type="button" data-dept="ALL" class="dept-pill ng-btn is-active rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-900 shrink-0 flex items-center gap-1.5">
+              <span>All Schools</span>
+            </button>
+
+            <button type="button" data-dept="SOET" class="dept-pill ng-btn rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 shrink-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-red-200"></span>
+              <span>SOET <span class="text-[10px] font-medium text-slate-500">(Red)</span></span>
+            </button>
+
+            <button type="button" data-dept="SOCM" class="dept-pill ng-btn rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 shrink-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
+              <span>SOCM <span class="text-[10px] font-medium text-slate-500">(Green)</span></span>
+            </button>
+
+            <button type="button" data-dept="SOHL" class="dept-pill ng-btn rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 shrink-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-400 ring-2 ring-slate-200"></span>
+              <span>SOHL <span class="text-[10px] font-medium text-slate-500">(White)</span></span>
+            </button>
+
+            <button type="button" data-dept="SOPN" class="dept-pill ng-btn rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 shrink-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-blue-200"></span>
+              <span>SOPN <span class="text-[10px] font-medium text-slate-500">(Blue)</span></span>
+            </button>
+
+            <button type="button" data-dept="FAC" class="dept-pill ng-btn rounded-2xl px-3.5 py-2 text-xs font-bold text-slate-800 shrink-0 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-200"></span>
+              <span>FAC <span class="text-[10px] font-medium text-slate-500">(Yellow)</span></span>
+            </button>
+          </div>
+
+          <!-- Selected School Info Banner (Updates dynamically when a School pill is tapped) -->
+          <div id="school-detail-banner" class="hidden ng-well rounded-2xl p-3.5 text-xs space-y-1"></div>
+        </div>
+
+        <!-- Events Section Header -->
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-extrabold text-lg text-slate-900">Sports Events</h3>
+          <span id="events-count-badge" class="ng-well rounded-full px-2.5 py-0.5 text-[11px] font-bold text-slate-600">9 Sports</span>
+        </div>
+
+        <!-- Event Cards Feed (Rendered via JS with Rules, About, Coordinators, Scoreboard & Bracket links) -->
+        <div id="events-feed-list" class="space-y-4"></div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 2: LIVE SCOREBOARD & SCHOOL CHAMPIONSHIP LEADERBOARD
+           ==================================================================== -->
+      <section id="view-scoreboard" class="view-section space-y-5">
+        <!-- Header & Sport Filter -->
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-red-600 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+              Live Match Center
+            </span>
+            <h2 class="font-display font-extrabold text-2xl text-slate-900">Scoreboard & Standings</h2>
+          </div>
+          <button type="button" onclick="switchView('home')" class="ng-btn rounded-xl px-3 py-2 text-xs font-bold text-slate-700 flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Events
+          </button>
+        </div>
+
+        <!-- Sport Filter Chips for Scoreboard -->
+        <div id="scoreboard-sport-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+        <!-- Ongoing Live Matches Container -->
+        <div id="live-matches-container" class="space-y-4"></div>
+
+        <!-- Overall School Championship Leaderboard (Brochure Marking System) -->
+        <div class="ng-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-base text-slate-900">Overall School Standings</h3>
+              <p class="text-[11px] text-slate-500">Inauguration + Team (100/50) + Indiv. (20/10)</p>
+            </div>
+            <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+          </div>
+
+          <div id="school-leaderboard-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 3: SEPARATE PLAYOFF & KNOCKOUT BRACKET SYSTEM
+           ==================================================================== -->
+      <section id="view-playoffs" class="view-section space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-blue-600">Tournament Progression</span>
+            <h2 class="font-display font-extrabold text-2xl text-slate-900">Playoff Brackets</h2>
+          </div>
+          <button type="button" onclick="switchView('home')" class="ng-btn rounded-xl px-3 py-2 text-xs font-bold text-slate-700 flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Events
+          </button>
+        </div>
+
+        <!-- Event Selector Pill Bar -->
+        <div id="playoff-sport-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
+        <!-- Selected Event Format Info Card -->
+        <div id="playoff-format-banner" class="ng-well rounded-2xl p-3.5 flex items-center justify-between gap-3"></div>
+
+        <!-- Visual Knockout Bracket Tree (Quarterfinals -> Semi-Finals -> Grand Final) -->
+        <div id="playoff-bracket-container" class="space-y-5"></div>
+      </section>
+
+      <!-- ====================================================================
+           PAGE 4: ADMIN PORTAL (Pre-Registered Teams, Roster & Live Score Control)
+           ==================================================================== -->
+      <section id="view-admin" class="view-section space-y-5">
+        <div class="ng-card rounded-3xl p-5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
+              Sports Council Admin
+            </span>
+            <span class="text-[11px] font-mono font-semibold text-slate-500">AUTH: COUNCIL_01</span>
+          </div>
+          <h2 class="font-display font-extrabold text-xl text-slate-900">Team Rosters & Live Control</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Teams are pre-loaded prior to <strong>13th Dec 2026</strong>. Add/edit qualified student details or update live match scores & playoff winners below.
+          </p>
+
+          <!-- Concave Sub-Tab Switcher inside Admin -->
+          <div class="ng-well rounded-2xl p-1.5 grid grid-cols-2 gap-1.5 mt-3">
+            <button type="button" id="admin-tab-roster" onclick="switchAdminTab('roster')" class="ng-btn is-active rounded-xl py-2 text-xs font-bold text-slate-900">
+              Qualified Rosters
+            </button>
+            <button type="button" id="admin-tab-scores" onclick="switchAdminTab('scores')" class="ng-btn rounded-xl py-2 text-xs font-bold text-slate-600">
+              Live Scores & Playoffs
+            </button>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-VIEW A: QUALIFIED STUDENT ROSTER MANAGEMENT -->
+        <div id="admin-panel-roster" class="space-y-4">
+          <!-- Select Team Dropdown -->
+          <div class="ng-card rounded-3xl p-5 space-y-4">
+            <div class="space-y-1.5">
+              <label for="admin-team-select" class="text-xs font-bold text-slate-700 block">Select Pre-Registered Team</label>
+              <div class="ng-well rounded-2xl px-3.5 py-2.5">
+                <select id="admin-team-select" class="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none"></select>
+              </div>
+            </div>
+
+            <!-- Team Metadata Quick Edit -->
+            <div id="admin-team-meta" class="ng-well rounded-2xl p-3.5 text-xs space-y-2"></div>
+
+            <!-- Add / Edit Qualified Student Form -->
+            <form id="add-player-form" class="space-y-3 pt-2 border-t border-white/70">
+              <div class="flex items-center justify-between">
+                <h4 id="player-form-title" class="font-display font-bold text-sm text-slate-900">+ Add Qualified Student</h4>
+                <button type="button" id="cancel-edit-player" class="hidden text-[11px] font-bold text-rose-600">Cancel Edit</button>
+              </div>
+              <input type="hidden" id="edit-player-index" value="-1" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="ng-well rounded-xl px-3 py-2">
+                  <input id="player-name-input" type="text" required placeholder="Student Full Name"
+                    class="w-full bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none" />
+                </div>
+                <div class="ng-well rounded-xl px-3 py-2">
+                  <input id="player-enroll-input" type="text" required placeholder="Enrollment No. (e.g. AJU/230412)"
+                    class="w-full bg-transparent text-xs font-mono text-slate-900 placeholder:text-slate-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="ng-well rounded-xl px-3 py-2">
+                  <input id="player-dept-input" type="text" required placeholder="Dept (e.g. B.Tech CSE)"
+                    class="w-full bg-transparent text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none" />
+                </div>
+                <div class="ng-well rounded-xl px-3 py-2">
+                  <input id="player-contact-input" type="tel" required placeholder="Contact No."
+                    class="w-full bg-transparent text-xs font-mono text-slate-900 placeholder:text-slate-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <button type="submit" id="save-player-btn" class="ng-cta w-full rounded-2xl py-3 text-xs font-bold flex items-center justify-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Save Qualified Player to Team</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Current Team Squad List -->
+          <div class="ng-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-sm text-slate-900">Qualified Squad List</h4>
+              <span id="roster-count-pill" class="ng-well rounded-full px-2.5 py-0.5 text-[11px] font-bold text-blue-700">0 Players</span>
+            </div>
+            <div id="admin-roster-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-VIEW B: LIVE SCORE & PLAYOFF ADVANCEMENT CONTROL -->
+        <div id="admin-panel-scores" class="hidden space-y-4">
+          <div class="ng-card rounded-3xl p-5 space-y-4">
+            <h4 class="font-display font-bold text-sm text-slate-900">Update Live Match Scoreboard</h4>
+            <div id="admin-live-matches-editor" class="space-y-3"></div>
+          </div>
+
+          <div class="ng-card rounded-3xl p-5 space-y-4">
+            <h4 class="font-display font-bold text-sm text-slate-900">Advance Playoff Bracket Winners</h4>
+            <p class="text-[11px] text-slate-500">Tap a team in Semi-Finals to advance them directly into the Grand Final.</p>
+            <div id="admin-playoff-advancer" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ======================================================================
+         BOTTOM TACTILE NAVIGATION BAR (Mobile Ergonomic Thumb Zone)
+         ====================================================================== -->
+    <nav class="sticky bottom-0 z-30 px-3 pb-3 pt-2 bg-gradient-to-t from-[#e8edf5] via-[#e8edf5]/95 to-transparent">
+      <div class="ng-card rounded-2xl p-1.5 grid grid-cols-4 gap-1.5">
+        <button type="button" data-nav="home" onclick="switchView('home')" class="nav-tab ng-btn is-active rounded-xl py-2 flex flex-col items-center justify-center gap-0.5 text-blue-600">
+          <i data-lucide="flame" class="w-4 h-4"></i>
+          <span class="text-[10px] font-bold">Events</span>
+        </button>
+
+        <button type="button" data-nav="scoreboard" onclick="switchView('scoreboard')" class="nav-tab ng-btn rounded-xl py-2 flex flex-col items-center justify-center gap-0.5 text-slate-600">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span class="text-[10px] font-bold">Scores</span>
+        </button>
+
+        <button type="button" data-nav="playoffs" onclick="switchView('playoffs')" class="nav-tab ng-btn rounded-xl py-2 flex flex-col items-center justify-center gap-0.5 text-slate-600">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span class="text-[10px] font-bold">Playoffs</span>
+        </button>
+
+        <button type="button" data-nav="admin" onclick="switchView('admin')" class="nav-tab ng-btn rounded-xl py-2 flex flex-col items-center justify-center gap-0.5 text-slate-600">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="text-[10px] font-bold">Admin</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ======================================================================
+         GENERAL RULES & CONDUCT MODAL (Brochure Pages 3–4)
+         ====================================================================== -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+      <div class="ng-card rounded-3xl w-full max-w-[440px] max-h-[82vh] overflow-y-auto p-5 space-y-4 bg-white/90">
+        <div class="flex items-center justify-between border-b border-slate-300/60 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">RUNBHOOMI 2026-27 Rulebook</span>
+            <h3 class="font-display font-extrabold text-lg text-slate-900">General Conduct & Points</h3>
+          </div>
+          <button type="button" onclick="closeGeneralRulesModal()" class="ng-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <div class="ng-well rounded-2xl p-3.5 space-y-1.5">
+            <h4 class="font-display font-bold text-slate-900">1. Punctuality & Walkover (5 + 5 Min Rule)</h4>
+            <p>10-minute max grace period: First 5 mins late = <strong>-2 points</strong>; next 5 mins late = <strong>-5 points</strong> (Total -7 pts), after which a walkover is awarded.</p>
+          </div>
+
+          <div class="ng-well rounded-2xl p-3.5 space-y-1.5">
+            <h4 class="font-display font-bold text-slate-900">2. Participation & ID Cards</h4>
+            <p>• University ID Card is mandatory for all participants.<br/>
+               • Boys: Max <strong>1 Team Event</strong>. Girls: Max <strong>2 Team Events</strong> (Tug of War excluded).<br/>
+               • Max 3 Cricket teams & max 2 teams in other sports per School.</p>
+          </div>
+
+          <div class="ng-well rounded-2xl p-3.5 space-y-1.5">
+            <h4 class="font-display font-bold text-slate-900">3. Inauguration March Past Marks</h4>
+            <p>&gt;50 players: <strong>50 pts</strong> • 31–50 players: <strong>30 pts</strong> • 21–30 players: <strong>20 pts</strong> • &lt;20 players: <strong>10 pts</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION DATA & INTERACTIVE LOGIC
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. OFFICIAL DEPARTMENT / SCHOOL DEFINITIONS (From Brochure Page 4)
+       ------------------------------------------------------------------------ */
+    const DEPARTMENTS = {
+      SOET: {
+        code: 'SOET',
+        name: 'School of Engineering & IT',
+        dressColor: 'Red',
+        hex: '#ef4444',
+        badgeBg: 'bg-red-500/15 text-red-700 border-red-400/40',
+        dotClass: 'bg-red-500',
+        inaugurationPts: 50,
+        teamPts: 200,
+        indivPts: 60
+      },
+      SOCM: {
+        code: 'SOCM',
+        name: 'School of Commerce & Management',
+        dressColor: 'Green',
+        hex: '#10b981',
+        badgeBg: 'bg-emerald-500/15 text-emerald-700 border-emerald-400/40',
+        dotClass: 'bg-emerald-500',
+        inaugurationPts: 50,
+        teamPts: 150,
+        indivPts: 50
+      },
+      SOPN: {
+        code: 'SOPN',
+        name: 'School of Pharmacy & Nursing',
+        dressColor: 'Blue',
+        hex: '#3b82f6',
+        badgeBg: 'bg-blue-500/15 text-blue-700 border-blue-400/40',
+        dotClass: 'bg-blue-500',
+        inaugurationPts: 30,
+        teamPts: 150,
+        indivPts: 40
+      },
+      SOHL: {
+        code: 'SOHL',
+        name: 'School of Humanities, Emversity, Law, Biotech & Optometry',
+        dressColor: 'White',
+        hex: '#64748b',
+        badgeBg: 'bg-white/80 text-slate-700 border-slate-300',
+        dotClass: 'bg-white border border-slate-400',
+        inaugurationPts: 30,
+        teamPts: 100,
+        indivPts: 40
+      },
+      FAC: {
+        code: 'FAC',
+        name: 'Faculty Contingent',
+        dressColor: 'Yellow',
+        hex: '#f59e0b',
+        badgeBg: 'bg-amber-400/20 text-amber-800 border-amber-400/50',
+        dotClass: 'bg-amber-400',
+        inaugurationPts: 20,
+        teamPts: 0,
+        indivPts: 20
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. BROCHURE SPORTS EVENTS DATA (Rules, About, Coordinators)
+       ------------------------------------------------------------------------ */
+    const SPORTS_EVENTS = [
+      {
+        id: 'cricket',
+        name: 'Cricket (Tennis Ball)',
+        category: 'Team • Boys & Girls',
+        formatBadge: 'League cum Knockout',
+        status: 'LIVE',
+        venue: 'AJU Main Cricket Ground',
+        about: 'Played with Tennis Ball under ICC T20 guidelines. 11 active players + max 4 reserves per squad. IMPACT Player rule active. Up to 3 teams allowed per School.',
+        rules: [
+          '08 overs per innings in League & Semi-Finals (max 2 overs/bowler); 10 overs in Final (max 3 overs/bowler).',
+          'Playing 11 must be named before toss. Maximum 2 bouncers per over.',
+          'Tie-breaker: Super Over decides the match. Teams must wear official School Dress Code.',
+          '10-minute grace period (-2 pts first 5m, -5 pts next 5m) before walkover.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Rakesh Verma', female: 'Prof. Sneha Kumari', phone: '+91 98351 44102' },
+          { dept: 'SOCM', male: 'Prof. Amitabh Sinha', female: 'Prof. Pooja Sharma', phone: '+91 94311 22890' },
+          { dept: 'SOPN', male: 'Dr. Manish Tiwari', female: 'Prof. Anjali Das', phone: '+91 91234 77610' },
+          { dept: 'SOHL', male: 'Prof. Deepak Mishra', female: 'Prof. Ritu Singh', phone: '+91 99341 50921' }
+        ]
+      },
+      {
+        id: 'football',
+        name: 'Football',
+        category: 'Team • Boys & Girls',
+        formatBadge: 'Knockout Style',
+        status: 'LIVE',
+        venue: 'University Turf Arena',
+        about: '11 active players (10 + 1 GK) with maximum squad size of 15 players. Standard FIFA rules apply with 3 substitutions permitted during the match.',
+        rules: [
+          'Total duration: 40 minutes (two halves of 20 minutes each) with a 5-minute half-time break.',
+          'Level score after 40 mins triggers 10 mins extra time (2 × 5 mins), followed by 5 penalties each.',
+          'University ID card mandatory before kick-off; referee decision is final and binding.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Vikramaditya Roy', female: 'Prof. Neha Gupta', phone: '+91 98350 61234' },
+          { dept: 'SOCM', male: 'Prof. Saurabh Jha', female: 'Prof. Kavita Nair', phone: '+91 94313 88901' },
+          { dept: 'SOPN', male: 'Prof. Praveen Kumar', female: 'Prof. Swati Kumari', phone: '+91 90061 33412' },
+          { dept: 'SOHL', male: 'Prof. Harish Chandra', female: 'Prof. Meera Joshi', phone: '+91 97714 29011' }
+        ]
+      },
+      {
+        id: 'basketball',
+        name: 'Basketball',
+        category: 'Team • Boys & Girls',
+        formatBadge: 'Full Court Knockout',
+        status: 'LIVE',
+        venue: 'Central Basketball Court',
+        about: 'Maximum 12 players per squad with 5 active players on court. Rolling substitutions allowed. Played with standard Size-7 Basketball.',
+        rules: [
+          'Boys: 4 quarters of 10 mins each. Girls: 4 quarters of 7 mins each (2-min quarter break, 5-min half-time).',
+          '5 personal fouls disqualify a player. After 4 team fouls in a quarter, every foul awards 2 free throws.',
+          'Tied scores proceed to 5-minute overtime periods until decided.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Siddharth Bose', female: 'Prof. Priyanka Das', phone: '+91 98355 12098' },
+          { dept: 'SOCM', male: 'Prof. Rohit Agarwal', female: 'Prof. Nidhi Verma', phone: '+91 93348 77123' },
+          { dept: 'SOPN', male: 'Prof. Alok Ranjan', female: 'Prof. Shruti Sen', phone: '+91 91990 44521' },
+          { dept: 'SOHL', male: 'Prof. Tushar Kanti', female: 'Prof. Divya Bharti', phone: '+91 94701 66789' }
+        ]
+      },
+      {
+        id: 'volleyball',
+        name: 'Volleyball',
+        category: 'Team • Boys & Girls',
+        formatBadge: 'League cum Knockout',
+        status: 'UPCOMING',
+        venue: 'Volleyball Court A & B',
+        about: 'Squad of max 12 players with 6 active players on court. Continuous rally-point scoring under Volleyball Federation of India guidelines.',
+        rules: [
+          'Best of 3 sets of 21 points in League/Knockout; 25 points in Semi-Finals & Final.',
+          'Service change counts as a point. On-line ball during play and service is valid.',
+          'Maximum 2 teams allowed per School.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Pankaj Thakur', female: 'Prof. Sunita Rao', phone: '+91 98352 90112' },
+          { dept: 'SOCM', male: 'Prof. Vivek Pandey', female: 'Prof. Komal Singh', phone: '+91 94317 55432' },
+          { dept: 'SOPN', male: 'Prof. Rajeshwari Prasad', female: 'Prof. Pallavi Jha', phone: '+91 99391 22345' },
+          { dept: 'SOHL', male: 'Prof. Abhinav Anand', female: 'Prof. Garima Tiwari', phone: '+91 95700 88912' }
+        ]
+      },
+      {
+        id: 'table-tennis',
+        name: 'Table Tennis',
+        category: 'Singles & Doubles • Boys/Girls',
+        formatBadge: '4-Group + Knockout',
+        status: 'UPCOMING',
+        venue: 'Indoor Sports Complex',
+        about: 'Divided into 4 groups; top teams qualify for single-elimination knockouts. Men’s team tie is best of 5 matches (ABC vs XYZ); Women’s is best of 3.',
+        rules: [
+          'Men’s Order: Singles (A-X), Singles (B-Y), Doubles, Singles (A-Y), Singles (B-X) — Best of 5 games each.',
+          'Women’s Order: Singles (A-X), Doubles, Singles (B-Y) — Best of 3 games each.',
+          'Two match disqualifications result in automatic tournament disqualification.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Debashish Pal', female: 'Prof. Monalisa Roy', phone: '+91 98357 31209' },
+          { dept: 'SOCM', male: 'Prof. Kunal Kishore', female: 'Prof. Rashmi Rekha', phone: '+91 94319 10293' },
+          { dept: 'SOPN', male: 'Prof. Sandeep Mahato', female: 'Prof. Ankita Paul', phone: '+91 90065 78120' },
+          { dept: 'SOHL', male: 'Prof. Gaurav Chatterjee', female: 'Prof. Ipsita Das', phone: '+91 97718 45012' }
+        ]
+      },
+      {
+        id: 'chess',
+        name: 'Chess',
+        category: 'Team (5 Boards) • Mixed',
+        formatBadge: '30-Min Rapid Swiss/League',
+        status: 'UPCOMING',
+        venue: 'Academic Block Seminar Hall',
+        about: '5-member team (can include both males & females) playing on fixed board order (Boards 1–5). Substitutes enter only at Board 5.',
+        rules: [
+          '30 minutes straight finish per player on Chess Clocks. Press clock with the same hand that moved the piece.',
+          'Strict Touch-to-Move rule. Illegal move incurs a 20-second time penalty.',
+          'Scoring: Win = 1 pt, Draw = 0.5 pt, Loss = 0 pt. Tie-breaker: 5-min Blitz round.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Subrat Mohanty', female: 'Prof. Aparna Sen', phone: '+91 98353 67812' },
+          { dept: 'SOCM', male: 'Prof. Nitin Jain', female: 'Prof. Shweta Modi', phone: '+91 94315 43219' },
+          { dept: 'SOPN', male: 'Prof. Ranjan Kumar', female: 'Prof. Smita Kumari', phone: '+91 91231 99876' },
+          { dept: 'SOHL', male: 'Prof. Ashutosh Dwivedi', female: 'Prof. Nandini Ghosh', phone: '+91 99345 11223' }
+        ]
+      },
+      {
+        id: 'athletics',
+        name: 'Athletics (Track & Field)',
+        category: '100m, 200m, 400m, 4×100m, Shot Put, Discus',
+        formatBadge: 'Open For All',
+        status: 'UPCOMING',
+        venue: 'AJU 400m Athletics Track',
+        about: 'Open for all students across every School with no entry limit per department. Individual Winner earns 20 pts; Runner-up earns 10 pts.',
+        rules: [
+          'Events: 100m, 200m, 400m sprint, 4×100m Relay, Shot Put, and Discus Throw (Boys & Girls).',
+          'Reporting at marshaling area 20 minutes prior to heat with University ID Card.',
+          'False start disqualification rules apply as per standard athletics federation norms.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Manoj Tirkey', female: 'Prof. Deepika Lakra', phone: '+91 98359 77881' },
+          { dept: 'SOCM', male: 'Prof. Harshvardhan Singh', female: 'Prof. Riya Raj', phone: '+91 94312 33445' },
+          { dept: 'SOPN', male: 'Prof. Chandan Gupta', female: 'Prof. Priya Kumari', phone: '+91 90062 88990' },
+          { dept: 'SOHL', male: 'Prof. Mukesh Oraon', female: 'Prof. Silky Verma', phone: '+91 97719 55667' }
+        ]
+      },
+      {
+        id: 'powerlifting',
+        name: 'Powerlifting',
+        category: 'Deadlift, Bench Press & Squat',
+        formatBadge: 'Weight Categories',
+        status: 'UPCOMING',
+        venue: 'University Gymnasium',
+        about: 'Individual strength championship featuring Deadlift, Bench Press, and Squat across Men & Women weight divisions.',
+        rules: [
+          'Weight Divisions: Below 65kg / 50kg, 65–74kg / 50–57kg, 75–90kg / 58–70kg, Above 90kg / 70kg.',
+          'Mandatory morning weigh-in with valid University ID Card.',
+          'Three attempts per lift; referee commands must be strictly followed.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Tarun Kanti', female: 'Prof. Jyoti Kumari', phone: '+91 98354 10982' },
+          { dept: 'SOCM', male: 'Prof. Vishal Singh', female: 'Prof. Simran Kaur', phone: '+91 94318 65432' },
+          { dept: 'SOPN', male: 'Prof. Suraj Prasad', female: 'Prof. Namrata Das', phone: '+91 91239 87654' },
+          { dept: 'SOHL', male: 'Prof. Ravi Shankar', female: 'Prof. Kiran Bala', phone: '+91 99348 32109' }
+        ]
+      },
+      {
+        id: 'taekwondo',
+        name: 'Taekwondo',
+        category: 'Individual Combat • Boys/Girls',
+        formatBadge: 'World Taekwondo (WT)',
+        status: 'UPCOMING',
+        venue: 'Indoor Martial Arts Mat',
+        about: 'Conducted under World Taekwondo (WT) guidelines across weight classes (Men: -54 to +74 kg; Women: -46 to +62 kg).',
+        rules: [
+          '3 rounds of 1 minute each with a 30-second rest interval between rounds.',
+          'Scoring: 1 pt punch/kick to trunk, 2 pts turning kick to trunk, 3 pts head kick, 4 pts turning head kick.',
+          'Mandatory safety gear & weigh-in compliance; disrespect to officials results in instant DQ.'
+        ],
+        coordinators: [
+          { dept: 'SOET', male: 'Prof. Jitendra Kumar', female: 'Prof. Seema Kumari', phone: '+91 98356 54321' },
+          { dept: 'SOCM', male: 'Prof. Ankit Raj', female: 'Prof. Tanya Sharma', phone: '+91 94316 98765' },
+          { dept: 'SOPN', male: 'Prof. Dheeraj Sahu', female: 'Prof. Madhu Priya', phone: '+91 90069 12345' },
+          { dept: 'SOHL', male: 'Prof. Santosh Bhagat', female: 'Prof. Preeti Singh', phone: '+91 97711 67890' }
+        ]
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       3. LIVE SCOREBOARD STATE (Editable via Admin Portal)
+       ------------------------------------------------------------------------ */
+    let LIVE_MATCHES = [
+      {
+        id: 'match-cri-1',
+        sportId: 'cricket',
+        sportName: 'Cricket • Group A (8 Overs)',
+        stage: 'Match #04 • 2nd Innings',
+        teamA: { dept: 'SOET', name: 'SOET Titans', score: '86/3', sub: '8.0 Ov' },
+        teamB: { dept: 'SOPN', name: 'SOPN Falcons', score: '64/4', sub: '6.2 Ov' },
+        statusText: 'SOPN need 23 runs in 10 balls • Impact Player used',
+        isLive: true
+      },
+      {
+        id: 'match-fb-1',
+        sportId: 'football',
+        sportName: 'Football • Quarterfinal 2',
+        stage: '2nd Half • 34:15',
+        teamA: { dept: 'SOCM', name: 'SOCM Royals', score: '2', sub: 'Goals' },
+        teamB: { dept: 'SOHL', name: 'SOHL United', score: '1', sub: 'Goals' },
+        statusText: 'Goal 31’ — Aman Raj (SOCM) • 5 mins remaining',
+        isLive: true
+      },
+      {
+        id: 'match-bb-1',
+        sportId: 'basketball',
+        sportName: 'Basketball • Semi-Final 1',
+        stage: 'Q4 • 03:40 Left',
+        teamA: { dept: 'SOET', name: 'SOET Mavericks', score: '54', sub: '4 Team Fouls' },
+        teamB: { dept: 'SOCM', name: 'SOCM Knights', score: '51', sub: '3 Team Fouls' },
+        statusText: '2 Free Throws awarded to SOET Mavericks',
+        isLive: true
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       4. PLAYOFF BRACKETS STATE (Separate Playoff System per Event)
+       ------------------------------------------------------------------------ */
+    let PLAYOFF_BRACKETS = {
+      cricket: {
+        formatNote: 'League cum Knockout • 8 Ov Semis, 10 Ov Final',
+        semis: [
+          { id: 'sf1', label: 'Semi-Final 1 • 22 Dec, 10:00 AM', team1: { dept: 'SOET', name: 'SOET Titans', score: '92/4' }, team2: { dept: 'SOHL', name: 'SOHL Strikers', score: '78/7' }, winner: 'SOET Titans' },
+          { id: 'sf2', label: 'Semi-Final 2 • 22 Dec, 01:30 PM', team1: { dept: 'SOCM', name: 'SOCM Warriors', score: '84/5' }, team2: { dept: 'SOPN', name: 'SOPN Falcons', score: '85/3' }, winner: 'SOPN Falcons' }
+        ],
+        final: {
+          label: 'Grand Final • 23 Dec, 02:30 PM (10 Overs)',
+          team1: { dept: 'SOET', name: 'SOET Titans', score: 'TBD' },
+          team2: { dept: 'SOPN', name: 'SOPN Falcons', score: 'TBD' },
+          winner: 'Champion Crowned 23 Dec'
+        }
+      },
+      football: {
+        formatNote: 'Single Elimination Knockout • 40 Mins + Penalties',
+        semis: [
+          { id: 'sf1', label: 'Semi-Final 1 • 22 Dec, 11:00 AM', team1: { dept: 'SOET', name: 'SOET Strikers', score: '3' }, team2: { dept: 'SOPN', name: 'SOPN Rovers', score: '1' }, winner: 'SOET Strikers' },
+          { id: 'sf2', label: 'Semi-Final 2 • 22 Dec, 03:00 PM', team1: { dept: 'SOCM', name: 'SOCM Royals', score: '2' }, team2: { dept: 'SOHL', name: 'SOHL United', score: '1' }, winner: 'SOCM Royals' }
+        ],
+        final: {
+          label: 'Grand Final • 23 Dec, 03:30 PM',
+          team1: { dept: 'SOET', name: 'SOET Strikers', score: 'TBD' },
+          team2: { dept: 'SOCM', name: 'SOCM Royals', score: 'TBD' },
+          winner: 'Champion Crowned 23 Dec'
+        }
+      },
+      basketball: {
+        formatNote: 'Full Court Knockout • 4 × 10 Min Quarters',
+        semis: [
+          { id: 'sf1', label: 'Semi-Final 1 • 22 Dec, 09:30 AM', team1: { dept: 'SOET', name: 'SOET Mavericks', score: '58' }, team2: { dept: 'SOCM', name: 'SOCM Knights', score: '53' }, winner: 'SOET Mavericks' },
+          { id: 'sf2', label: 'Semi-Final 2 • 22 Dec, 11:30 AM', team1: { dept: 'SOHL', name: 'SOHL Phoenix', score: '44' }, team2: { dept: 'SOPN', name: 'SOPN Hawks', score: '49' }, winner: 'SOPN Hawks' }
+        ],
+        final: {
+          label: 'Grand Final • 23 Dec, 01:00 PM',
+          team1: { dept: 'SOET', name: 'SOET Mavericks', score: 'TBD' },
+          team2: { dept: 'SOPN', name: 'SOPN Hawks', score: 'TBD' },
+          winner: 'Champion Crowned 23 Dec'
+        }
+      },
+      volleyball: {
+        formatNote: 'League cum Knockout • Best of 3 Sets (25 Pts)',
+        semis: [
+          { id: 'sf1', label: 'Semi-Final 1 • 22 Dec, 10:30 AM', team1: { dept: 'SOCM', name: 'SOCM Spikers', score: '2 Sets' }, team2: { dept: 'SOET', name: 'SOET Blockers', score: '1 Set' }, winner: 'SOCM Spikers' },
+          { id: 'sf2', label: 'Semi-Final 2 • 22 Dec, 12:30 PM', team1: { dept: 'SOPN', name: 'SOPN Aces', score: '2 Sets' }, team2: { dept: 'SOHL', name: 'SOHL Eagles', score: '0 Sets' }, winner: 'SOPN Aces' }
+        ],
+        final: {
+          label: 'Grand Final • 23 Dec, 11:30 AM',
+          team1: { dept: 'SOCM', name: 'SOCM Spikers', score: 'TBD' },
+          team2: { dept: 'SOPN', name: 'SOPN Aces', score: 'TBD' },
+          winner: 'Champion Crowned 23 Dec'
+        }
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       5. PRE-REGISTERED TEAMS & QUALIFIED STUDENT ROSTERS (For Admin & Search)
+       ------------------------------------------------------------------------ */
+    let REGISTERED_TEAMS = [
+      {
+        teamId: 'team-soet-cri',
+        teamName: 'SOET Titans',
+        deptCode: 'SOET',
+        sportId: 'cricket',
+        sportName: 'Cricket (Boys)',
+        manager: 'Prof. Rakesh Verma',
+        captain: 'Rohan Sharma',
+        players: [
+          { name: 'Rohan Sharma (C)', enroll: 'AJU/220145', dept: 'B.Tech CSE', contact: '9835100112' },
+          { name: 'Aditya Mahato', enroll: 'AJU/220218', dept: 'B.Tech Mechanical', contact: '9835100294' },
+          { name: 'Karanbir Singh', enroll: 'AJU/230089', dept: 'BCA', contact: '9123409812' },
+          { name: 'Sumit Kumar Jha', enroll: 'AJU/220310', dept: 'B.Tech EEE', contact: '9431187654' }
+        ]
+      },
+      {
+        teamId: 'team-sopn-cri',
+        teamName: 'SOPN Falcons',
+        deptCode: 'SOPN',
+        sportId: 'cricket',
+        sportName: 'Cricket (Boys)',
+        manager: 'Dr. Manish Tiwari',
+        captain: 'Harsh Raj',
+        players: [
+          { name: 'Harsh Raj (C)', enroll: 'AJU/220512', dept: 'B.Pharm', contact: '9006123498' },
+          { name: 'Ankit Kumar', enroll: 'AJU/230411', dept: 'D.Pharm', contact: '9934188712' },
+          { name: 'Nikhil Verma', enroll: 'AJU/220598', dept: 'B.Sc Nursing', contact: '9835765410' }
+        ]
+      },
+      {
+        teamId: 'team-socm-fb',
+        teamName: 'SOCM Royals',
+        deptCode: 'SOCM',
+        sportId: 'football',
+        sportName: 'Football (Boys)',
+        manager: 'Prof. Saurabh Jha',
+        captain: 'Aman Raj',
+        players: [
+          { name: 'Aman Raj (C)', enroll: 'AJU/220701', dept: 'BBA', contact: '9431344521' },
+          { name: 'Ritwik Sengupta', enroll: 'AJU/230615', dept: 'B.Com (H)', contact: '9835099812' },
+          { name: 'Siddharth Nair', enroll: 'AJU/220788', dept: 'MBA', contact: '9199011234' }
+        ]
+      },
+      {
+        teamId: 'team-sohl-bb',
+        teamName: 'SOHL Phoenix',
+        deptCode: 'SOHL',
+        sportId: 'basketball',
+        sportName: 'Basketball (Girls)',
+        manager: 'Prof. Divya Bharti',
+        captain: 'Ananya Mishra',
+        players: [
+          { name: 'Ananya Mishra (C)', enroll: 'AJU/220912', dept: 'BA LLB', contact: '9470199231' },
+          { name: 'Shreya Kumari', enroll: 'AJU/230845', dept: 'B.Sc Biotech', contact: '9835277611' },
+          { name: 'Priyanshi Gupta', enroll: 'AJU/230902', dept: 'B.Optometry', contact: '9570044312' }
+        ]
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       6. APP STATE & TOAST HELPER
+       ------------------------------------------------------------------------ */
+    let activeView = 'home';
+    let selectedDeptFilter = 'ALL';
+    let selectedPlayoffSport = 'cricket';
+    let selectedScoreboardSport = 'ALL';
+    let expandedEventIds = new Set(['cricket']); // First card expanded by default so user sees rich tabs immediately
+    let activeCardTabs = {}; // { [eventId]: 'about' | 'rules' | 'coords' }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'ng-card rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-900 flex items-center gap-2 shadow-xl bg-white/90 transition-all duration-300 opacity-0 -translate-y-2 pointer-events-auto';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span><span>${msg}</span>`;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 280);
+      }, 2500);
+    }
+
+    /* ------------------------------------------------------------------------
+       7. NAVIGATION ROUTER (Events, Scoreboard, Playoffs, Admin)
+       ------------------------------------------------------------------------ */
+    function switchView(viewName, contextSportId = null) {
+      activeView = viewName;
+
+      // Toggle sections
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const targetSec = document.getElementById(`view-${viewName}`);
+      if (targetSec) targetSec.classList.add('active');
+
+      // Update bottom nav active styling
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === viewName;
+        btn.classList.toggle('is-active', isTarget);
+        btn.classList.toggle('text-blue-600', isTarget);
+        btn.classList.toggle('text-slate-600', !isTarget);
+      });
+
+      // Handle deep-linking to a specific sport's Scoreboard or Playoff page
+      if (viewName === 'scoreboard') {
+        selectedScoreboardSport = contextSportId || 'ALL';
+        renderScoreboardView();
+      } else if (viewName === 'playoffs') {
+        if (contextSportId && PLAYOFF_BRACKETS[contextSportId]) {
+          selectedPlayoffSport = contextSportId;
+        }
+        renderPlayoffView();
+      } else if (viewName === 'admin') {
+        renderAdminView();
+      } else if (viewName === 'home') {
+        renderEventsFeed();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. FUZZY SEARCH ENGINE (Subsequence + Token Scoring across Everything)
+       ------------------------------------------------------------------------ */
+    function fuzzyScore(query, text) {
+      const q = query.toLowerCase().trim();
+      const t = text.toLowerCase();
+      if (!q) return 0;
+      if (t.includes(q)) return 100 - t.indexOf(q) * 0.2; // Direct substring boost
+
+      // Subsequence fuzzy match (handles typos/abbreviations like "crkt", "baskt", "soet", "rhan")
+      let qIdx = 0;
+      let consecutive = 0;
+      let score = 0;
+      for (let i = 0; i < t.length && qIdx < q.length; i++) {
+        if (t[i] === q[qIdx]) {
+          qIdx++;
+          consecutive++;
+          score += 10 + consecutive * 4;
+        } else {
+          consecutive = 0;
+        }
+      }
+      return qIdx === q.length ? score : 0;
+    }
+
+    function runGlobalFuzzySearch(rawQuery) {
+      const panel = document.getElementById('fuzzy-results-panel');
+      const list = document.getElementById('fuzzy-results-list');
+      const countEl = document.getElementById('fuzzy-match-count');
+      const clearBtn = document.getElementById('clear-search-btn');
+
+      const q = rawQuery.trim();
+      clearBtn.classList.toggle('hidden', q.length === 0);
+
+      if (!q) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const results = [];
+
+      // 1. Search Sports Events, Rules & Coordinators
+      SPORTS_EVENTS.forEach(ev => {
+        const coordBlob = ev.coordinators.map(c => `${c.dept} ${c.male} ${c.female}`).join(' ');
+        const haystack = `${ev.name} ${ev.category} ${ev.about} ${ev.rules.join(' ')} ${coordBlob}`;
+        const score = fuzzyScore(q, haystack);
+        if (score > 25) {
+          results.push({
+            type: 'EVENT',
+            badge: ev.status === 'LIVE' ? 'LIVE EVENT' : 'SPORT & RULES',
+            badgeColor: ev.status === 'LIVE' ? 'bg-red-500/15 text-red-700' : 'bg-blue-500/15 text-blue-700',
+            title: ev.name,
+            subtitle: `${ev.category} • ${ev.venue}`,
+            score,
+            action: () => {
+              expandedEventIds.add(ev.id);
+              switchView('home');
+              setTimeout(() => {
+                const cardEl = document.getElementById(`event-card-${ev.id}`);
+                if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }, 80);
+            }
+          });
+        }
+      });
+
+      // 2. Search Department Codes (SOET, SOCM, SOHL, SOPN, FAC)
+      Object.values(DEPARTMENTS).forEach(d => {
+        const score = fuzzyScore(q, `${d.code} ${d.name} ${d.dressColor} dress code`);
+        if (score > 30) {
+          results.push({
+            type: 'DEPT',
+            badge: `${d.code} • ${d.dressColor.toUpperCase()}`,
+            badgeColor: d.badgeBg,
+            title: d.name,
+            subtitle: `Official Dress Code: ${d.dressColor} • Standings: ${d.inaugurationPts + d.teamPts + d.indivPts} pts`,
+            score: score + 10,
+            action: () => {
+              selectDepartmentFilter(d.code);
+              switchView('home');
+            }
+          });
+        }
+      });
+
+      // 3. Search Live Scoreboard Matches
+      LIVE_MATCHES.forEach(m => {
+        const score = fuzzyScore(q, `${m.sportName} ${m.teamA.name} ${m.teamB.name} ${m.teamA.dept} ${m.teamB.dept} live score`);
+        if (score > 30) {
+          results.push({
+            type: 'SCORE',
+            badge: 'LIVE SCORE',
+            badgeColor: 'bg-red-500/15 text-red-700',
+            title: `${m.teamA.name} (${m.teamA.score}) vs ${m.teamB.name} (${m.teamB.score})`,
+            subtitle: m.sportName,
+            score: score + 8,
+            action: () => switchView('scoreboard', m.sportId)
+          });
+        }
+      });
+
+      // 4. Search Playoff Brackets
+      Object.entries(PLAYOFF_BRACKETS).forEach(([sportKey, br]) => {
+        const score = fuzzyScore(q, `${sportKey} playoff bracket semi final knockout`);
+        if (score > 32) {
+          results.push({
+            type: 'PLAYOFF',
+            badge: 'PLAYOFF TREE',
+            badgeColor: 'bg-purple-500/15 text-purple-700',
+            title: `${sportKey.toUpperCase()} — Playoff & Knockout Bracket`,
+            subtitle: br.formatNote,
+            score,
+            action: () => switchView('playoffs', sportKey)
+          });
+        }
+      });
+
+      // 5. Search Pre-Registered Teams & Qualified Students
+      REGISTERED_TEAMS.forEach(team => {
+        team.players.forEach(pl => {
+          const score = fuzzyScore(q, `${pl.name} ${pl.enroll} ${pl.dept} ${team.teamName} ${team.deptCode}`);
+          if (score > 35) {
+            results.push({
+              type: 'PLAYER',
+              badge: `${team.deptCode} PLAYER`,
+              badgeColor: DEPARTMENTS[team.deptCode]?.badgeBg || 'bg-slate-200 text-slate-800',
+              title: `${pl.name} (${pl.enroll})`,
+              subtitle: `${team.teamName} • ${team.sportName} • ${pl.dept}`,
+              score,
+              action: () => {
+                switchView('admin');
+                switchAdminTab('roster');
+                const sel = document.getElementById('admin-team-select');
+                if (sel) {
+                  sel.value = team.teamId;
+                  renderAdminRosterList();
+                }
+              }
+            });
+          }
+        });
+      });
+
+      results.sort((a, b) => b.score - a.score);
+      const topResults = results.slice(0, 8);
+
+      countEl.textContent = `${topResults.length} Fuzzy Match${topResults.length === 1 ? '' : 'es'}`;
+      list.innerHTML = '';
+
+      if (topResults.length === 0) {
+        list.innerHTML = `<div class="py-6 text-center text-xs text-slate-500">No fuzzy matches found for "<strong>${q}</strong>". Try "Cricket", "SOET", "Rules", or "Rohan".</div>`;
+      } else {
+        topResults.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left ng-btn rounded-xl p-2.5 flex items-center justify-between gap-2.5';
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${item.badgeColor}">${item.badge}</span>
+              </div>
+              <div class="font-display font-bold text-xs text-slate-900 truncate">${item.title}</div>
+              <div class="text-[11px] text-slate-500 truncate">${item.subtitle}</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          `;
+          btn.addEventListener('click', () => {
+            panel.classList.add('hidden');
+            item.action();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      panel.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    const searchInput = document.getElementById('global-fuzzy-search');
+    searchInput.addEventListener('input', (e) => runGlobalFuzzySearch(e.target.value));
+    searchInput.addEventListener('focus', (e) => {
+      if (e.target.value.trim()) runGlobalFuzzySearch(e.target.value);
+    });
+
+    document.getElementById('clear-search-btn').addEventListener('click', () => {
+      searchInput.value = '';
+      document.getElementById('fuzzy-results-panel').classList.add('hidden');
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      searchInput.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('header')) {
+        document.getElementById('fuzzy-results-panel').classList.add('hidden');
+      }
+    });
+
+    /* ------------------------------------------------------------------------
+       9. DEPARTMENT FILTER & LANDING PAGE EVENT CARDS RENDERER
+       ------------------------------------------------------------------------ */
+    function selectDepartmentFilter(deptCode) {
+      selectedDeptFilter = deptCode;
+      document.querySelectorAll('.dept-pill').forEach(pill => {
+        pill.classList.toggle('is-active', pill.getAttribute('data-dept') === deptCode);
+      });
+
+      const banner = document.getElementById('school-detail-banner');
+      if (deptCode === 'ALL') {
+        banner.classList.add('hidden');
+      } else {
+        const d = DEPARTMENTS[deptCode];
+        const total = d.inaugurationPts + d.teamPts + d.indivPts;
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full ${d.dotClass}"></span>
+              <span class="font-display font-bold text-slate-900">${d.code} — ${d.name}</span>
+            </div>
+            <span class="font-mono font-bold text-blue-700">${total} Pts</span>
+          </div>
+          <p class="text-[11px] text-slate-600">Mandatory Dress Code: <strong>${d.dressColor}</strong> • Showing ${d.code} Faculty Coordinators on event cards.</p>
+        `;
+      }
+      renderEventsFeed();
+    }
+
+    document.querySelectorAll('.dept-pill').forEach(pill => {
+      pill.addEventListener('click', () => selectDepartmentFilter(pill.getAttribute('data-dept')));
+    });
+
+    function toggleEventExpand(eventId) {
+      if (expandedEventIds.has(eventId)) {
+        expandedEventIds.delete(eventId);
+      } else {
+        expandedEventIds.add(eventId);
+      }
+      renderEventsFeed();
+    }
+
+    function setEventCardTab(eventId, tabName) {
+      activeCardTabs[eventId] = tabName;
+      expandedEventIds.add(eventId);
+      renderEventsFeed();
+    }
+
+    function renderEventsFeed() {
+      const container = document.getElementById('events-feed-list');
+      document.getElementById('events-count-badge').textContent = `${SPORTS_EVENTS.length} Sports`;
+      container.innerHTML = '';
+
+      SPORTS_EVENTS.forEach(ev => {
+        const isExpanded = expandedEventIds.has(ev.id);
+        const currentTab = activeCardTabs[ev.id] || 'about';
+        const hasPlayoff = Boolean(PLAYOFF_BRACKETS[ev.id]);
+
+        // Filter coordinators if a specific School pill is active
+        const visibleCoords = selectedDeptFilter === 'ALL'
+          ? ev.coordinators
+          : ev.coordinators.filter(c => c.dept === selectedDeptFilter);
+
+        const card = document.createElement('article');
+        card.id = `event-card-${ev.id}`;
+        card.className = 'ng-card rounded-3xl p-4 sm:p-5 transition-all';
+
+        card.innerHTML = `
+          <!-- Card Header (Tappable to expand/collapse) -->
+          <div class="flex items-start justify-between gap-3 cursor-pointer" onclick="toggleEventExpand('${ev.id}')">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${ev.status === 'LIVE'
+                  ? `<span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 text-[10px] font-extrabold uppercase flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>LIVE</span>`
+                  : `<span class="px-2 py-0.5 rounded-full ng-well text-slate-600 text-[10px] font-bold uppercase">${ev.formatBadge}</span>`
+                }
+                <span class="text-[11px] font-medium text-slate-500">${ev.venue}</span>
+              </div>
+              <h4 class="font-display font-extrabold text-lg text-slate-900 leading-snug">${ev.name}</h4>
+              <p class="text-xs font-medium text-slate-600">${ev.category}</p>
+            </div>
+
+            <button type="button" aria-label="Toggle event details" class="ng-btn w-9 h-9 rounded-xl flex items-center justify-center text-slate-700 shrink-0">
+              <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Expandable Inner Section: About | Rules | Coordinators -->
+          ${isExpanded ? `
+            <div class="mt-4 pt-3.5 border-t border-white/80 space-y-3.5">
+              <!-- Concave Tab Strip -->
+              <div class="ng-well rounded-2xl p-1 grid grid-cols-3 gap-1">
+                <button type="button" onclick="setEventCardTab('${ev.id}', 'about')"
+                  class="ng-btn ${currentTab === 'about' ? 'is-active text-blue-700' : 'text-slate-600'} rounded-xl py-1.5 text-[11px] font-bold">
+                  About Event
+                </button>
+                <button type="button" onclick="setEventCardTab('${ev.id}', 'rules')"
+                  class="ng-btn ${currentTab === 'rules' ? 'is-active text-blue-700' : 'text-slate-600'} rounded-xl py-1.5 text-[11px] font-bold">
+                  Key Rules
+                </button>
+                <button type="button" onclick="setEventCardTab('${ev.id}', 'coords')"
+                  class="ng-btn ${currentTab === 'coords' ? 'is-active text-blue-700' : 'text-slate-600'} rounded-xl py-1.5 text-[11px] font-bold">
+                  Coordinators
+                </button>
+              </div>
+
+              <!-- Tab Content Body -->
+              <div class="ng-well rounded-2xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                ${currentTab === 'about' ? `
+                  <p>${ev.about}</p>
+                ` : ''}
+
+                ${currentTab === 'rules' ? `
+                  <ul class="space-y-2">
+                    ${ev.rules.map(r => `
+                      <li class="flex items-start gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-600 mt-1.5 shrink-0"></span>
+                        <span>${r}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                ` : ''}
+
+                ${currentTab === 'coords' ? `
+                  <div class="space-y-2.5">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mandatory Male & Female Faculty Coordinators</p>
+                    ${visibleCoords.length ? visibleCoords.map(c => {
+                      const d = DEPARTMENTS[c.dept];
+                      return `
+                        <div class="p-2.5 rounded-xl bg-white/65 border border-white flex items-center justify-between gap-2">
+                          <div>
+                            <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${d.badgeBg} mb-1">${c.dept}</span>
+                            <div class="font-bold text-slate-900">${c.male} & ${c.female}</div>
+                            <div class="font-mono text-[11px] text-slate-500">${c.phone}</div>
+                          </div>
+                          <a href="tel:${c.phone.replace(/\s+/g, '')}" aria-label="Call coordinator" class="ng-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-600 shrink-0">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                          </a>
+                        </div>
+                      `;
+                    }).join('') : `<p class="text-slate-500">Faculty coordinators active for all participating schools.</p>`}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Direct Action Footer: Live Scoreboard & Separate Playoff Page -->
+          <div class="grid ${hasPlayoff ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 mt-4">
+            <button type="button" onclick="switchView('scoreboard', '${ev.id}')"
+              class="ng-btn rounded-2xl py-2.5 px-3 text-xs font-bold text-slate-800 flex items-center justify-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-red-500"></i>
+              <span>Live Scoreboard</span>
+            </button>
+
+            ${hasPlayoff ? `
+              <button type="button" onclick="switchView('playoffs', '${ev.id}')"
+                class="ng-cta rounded-2xl py-2.5 px-3 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                <span>Playoff Bracket</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    /* ------------------------------------------------------------------------
+       10. DEDICATED SCOREBOARD & LEADERBOARD VIEW RENDERER
+       ------------------------------------------------------------------------ */
+    function renderScoreboardView() {
+      const pillsWrap = document.getElementById('scoreboard-sport-pills');
+      const sportsForFilter = [
+        { id: 'ALL', label: 'All Live' },
+        { id: 'cricket', label: 'Cricket' },
+        { id: 'football', label: 'Football' },
+        { id: 'basketball', label: 'Basketball' }
+      ];
+
+      pillsWrap.innerHTML = sportsForFilter.map(s => `
+        <button type="button" onclick="selectedScoreboardSport='${s.id}'; renderScoreboardView();"
+          class="ng-btn ${selectedScoreboardSport === s.id ? 'is-active text-blue-700' : 'text-slate-700'} rounded-2xl px-3.5 py-2 text-xs font-bold shrink-0">
+          ${s.label}
+        </button>
+      `).join('');
+
+      const matchesWrap = document.getElementById('live-matches-container');
+      const filteredMatches = selectedScoreboardSport === 'ALL'
+        ? LIVE_MATCHES
+        : LIVE_MATCHES.filter(m => m.sportId === selectedScoreboardSport);
+
+      if (filteredMatches.length === 0) {
+        matchesWrap.innerHTML = `
+          <div class="ng-card rounded-3xl p-6 text-center space-y-2">
+            <p class="font-display font-bold text-sm text-slate-800">No active live fixture for this event right now</p>
+            <p class="text-xs text-slate-500">Check the Playoff Bracket for upcoming scheduled fixtures.</p>
+          </div>
+        `;
+      } else {
+        matchesWrap.innerHTML = filteredMatches.map(m => {
+          const dA = DEPARTMENTS[m.teamA.dept];
+          const dB = DEPARTMENTS[m.teamB.dept];
+          return `
+            <div class="ng-card rounded-3xl p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">${m.sportName}</span>
+                <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-700 text-[10px] font-bold uppercase flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>
+                  ${m.stage}
+                </span>
+              </div>
+
+              <!-- Scoreboard Faceoff Well -->
+              <div class="ng-well rounded-2xl p-4 grid grid-cols-11 items-center gap-2">
+                <!-- Team A -->
+                <div class="col-span-5 text-left space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded text-[9px] font-extrabold border ${dA.badgeBg}">${m.teamA.dept}</span>
+                  <div class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">${m.teamA.name}</div>
+                  <div class="font-mono font-extrabold text-xl text-slate-900">${m.teamA.score}</div>
+                  <div class="text-[10px] font-semibold text-slate-500">${m.teamA.sub}</div>
+                </div>
+
+                <!-- VS Divider -->
+                <div class="col-span-1 text-center">
+                  <span class="text-[10px] font-extrabold text-slate-400">VS</span>
+                </div>
+
+                <!-- Team B -->
+                <div class="col-span-5 text-right space-y-1">
+                  <span class="inline-block px-2 py-0.5 rounded text-[9px] font-extrabold border ${dB.badgeBg}">${m.teamB.dept}</span>
+                  <div class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">${m.teamB.name}</div>
+                  <div class="font-mono font-extrabold text-xl text-blue-700">${m.teamB.score}</div>
+                  <div class="text-[10px] font-semibold text-slate-500">${m.teamB.sub}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-slate-600 bg-white/55 rounded-xl px-3 py-2 border border-white">
+                <span class="truncate font-medium">${m.statusText}</span>
+                ${PLAYOFF_BRACKETS[m.sportId] ? `
+                  <button type="button" onclick="switchView('playoffs', '${m.sportId}')" class="text-blue-600 font-bold shrink-0 ml-2">Bracket →</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Overall School Standings
+      const standWrap = document.getElementById('school-leaderboard-list');
+      const rankedDepts = ['SOET', 'SOCM', 'SOPN', 'SOHL'].map(code => {
+        const d = DEPARTMENTS[code];
+        return { ...d, total: d.inaugurationPts + d.teamPts + d.indivPts };
+      }).sort((a, b) => b.total - a.total);
+
+      standWrap.innerHTML = rankedDepts.map((d, idx) => `
+        <div class="ng-well rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-xl ng-btn flex items-center justify-center font-display font-extrabold text-xs text-slate-800 shrink-0">
+              #${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full ${d.dotClass} shrink-0"></span>
+                <span class="font-display font-bold text-xs text-slate-900">${d.code}</span>
+                <span class="text-[10px] text-slate-500 truncate">(${d.dressColor})</span>
+              </div>
+              <div class="text-[10px] text-slate-500 truncate">Inaug: ${d.inaugurationPts} • Team: ${d.teamPts} • Indiv: ${d.indivPts}</div>
+            </div>
+          </div>
+          <span class="font-mono font-extrabold text-sm text-blue-700 shrink-0">${d.total} pts</span>
+        </div>
+      `).join('');
+    }
+
+    /* ------------------------------------------------------------------------
+       11. SEPARATE PLAYOFF & KNOCKOUT BRACKET SYSTEM RENDERER
+       ------------------------------------------------------------------------ */
+    function renderPlayoffView() {
+      const sportKeys = Object.keys(PLAYOFF_BRACKETS);
+      const pillsWrap = document.getElementById('playoff-sport-pills');
+
+      pillsWrap.innerHTML = sportKeys.map(key => `
+        <button type="button" onclick="selectedPlayoffSport='${key}'; renderPlayoffView();"
+          class="ng-btn ${selectedPlayoffSport === key ? 'is-active text-blue-700' : 'text-slate-700'} rounded-2xl px-3.5 py-2 text-xs font-bold capitalize shrink-0">
+          ${key}
+        </button>
+      `).join('');
+
+      const bracket = PLAYOFF_BRACKETS[selectedPlayoffSport];
+      document.getElementById('playoff-format-banner').innerHTML = `
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 block">${selectedPlayoffSport.toUpperCase()} Bracket</span>
+          <span class="text-xs font-semibold text-slate-700">${bracket.formatNote}</span>
+        </div>
+        <button type="button" onclick="switchView('scoreboard', '${selectedPlayoffSport}')" class="ng-btn rounded-xl px-3 py-1.5 text-[11px] font-bold text-slate-800 shrink-0">
+          Live Scores
+        </button>
+      `;
+
+      const container = document.getElementById('playoff-bracket-container');
+      container.innerHTML = `
+        <!-- Stage 1: Semi-Finals -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 px-1">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <h3 class="font-display font-extrabold text-sm uppercase tracking-wider text-slate-700">Stage 1 • Semi-Finals</h3>
+          </div>
+
+          <div class="space-y-3">
+            ${bracket.semis.map(sf => {
+              const d1 = DEPARTMENTS[sf.team1.dept];
+              const d2 = DEPARTMENTS[sf.team2.dept];
+              return `
+                <div class="ng-card rounded-3xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                    <span>${sf.label}</span>
+                    <span class="text-emerald-700">Winner → Final</span>
+                  </div>
+
+                  <!-- Team 1 Row -->
+                  <div class="ng-well rounded-xl px-3 py-2 flex items-center justify-between ${sf.winner === sf.team1.name ? 'ring-2 ring-emerald-400/70' : ''}">
+                    <div class="flex items-center gap-2">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${d1.badgeBg}">${sf.team1.dept}</span>
+                      <span class="font-display font-bold text-xs text-slate-900">${sf.team1.name}</span>
+                    </div>
+                    <span class="font-mono font-bold text-xs text-slate-800">${sf.team1.score}</span>
+                  </div>
+
+                  <!-- Team 2 Row -->
+                  <div class="ng-well rounded-xl px-3 py-2 flex items-center justify-between ${sf.winner === sf.team2.name ? 'ring-2 ring-emerald-400/70' : ''}">
+                    <div class="flex items-center gap-2">
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${d2.badgeBg}">${sf.team2.dept}</span>
+                      <span class="font-display font-bold text-xs text-slate-900">${sf.team2.name}</span>
+                    </div>
+                    <span class="font-mono font-bold text-xs text-slate-800">${sf.team2.score}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Connector Line -->
+        <div class="flex justify-center">
+          <div class="ng-well rounded-full px-4 py-1 text-[10px] font-extrabold uppercase tracking-widest text-blue-700 flex items-center gap-1.5">
+            <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+            <span>Championship Match</span>
+          </div>
+        </div>
+
+        <!-- Stage 2: Grand Final -->
+        <div class="ng-card rounded-3xl p-5 space-y-3 border-2 border-amber-300/80 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-amber-400/25 text-amber-900 text-[10px] font-extrabold uppercase flex items-center gap-1">
+              <i data-lucide="trophy" class="w-3 h-3 text-amber-600"></i>
+              Grand Final
+            </span>
+            <span class="text-[11px] font-semibold text-slate-600">${bracket.final.winner}</span>
+          </div>
+
+          <p class="text-[11px] font-medium text-slate-500">${bracket.final.label}</p>
+
+          <div class="space-y-2">
+            ${[bracket.final.team1, bracket.final.team2].map(ft => {
+              const df = DEPARTMENTS[ft.dept];
+              return `
+                <div class="ng-well rounded-2xl px-3.5 py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${df.badgeBg}">${ft.dept}</span>
+                    <span class="font-display font-extrabold text-sm text-slate-900">${ft.name}</span>
+                  </div>
+                  <span class="font-mono font-bold text-xs text-blue-700">${ft.score}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    /* ------------------------------------------------------------------------
+       12. ADMIN PORTAL (Manage Pre-Registered Teams, Players & Live Scores)
+       ------------------------------------------------------------------------ */
+    function switchAdminTab(tab) {
+      const isRoster = tab === 'roster';
+      document.getElementById('admin-tab-roster').classList.toggle('is-active', isRoster);
+      document.getElementById('admin-tab-scores').classList.toggle('is-active', !isRoster);
+      document.getElementById('admin-panel-roster').classList.toggle('hidden', !isRoster);
+      document.getElementById('admin-panel-scores').classList.toggle('hidden', isRoster);
+    }
+
+    function renderAdminView() {
+      const selectEl = document.getElementById('admin-team-select');
+      const currentVal = selectEl.value || REGISTERED_TEAMS[0].teamId;
+
+      selectEl.innerHTML = REGISTERED_TEAMS.map(t => `
+        <option value="${t.teamId}">${t.deptCode} — ${t.teamName} (${t.sportName})</option>
+      `).join('');
+      selectEl.value = currentVal;
+
+      renderAdminRosterList();
+      renderAdminScoreAndPlayoffControls();
+    }
+
+    document.getElementById('admin-team-select').addEventListener('change', () => {
+      resetPlayerForm();
+      renderAdminRosterList();
+    });
+
+    function renderAdminRosterList() {
+      const teamId = document.getElementById('admin-team-select').value;
+      const team = REGISTERED_TEAMS.find(t => t.teamId === teamId) || REGISTERED_TEAMS[0];
+      const dept = DEPARTMENTS[team.deptCode];
+
+      document.getElementById('admin-team-meta').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-display font-bold text-slate-900">${team.teamName}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${dept.badgeBg}">${team.deptCode} • ${dept.dressColor}</span>
+        </div>
+        <div class="text-[11px] text-slate-600">
+          Faculty Manager: <strong>${team.manager}</strong> • Captain: <strong>${team.captain}</strong>
+        </div>
+      `;
+
+      document.getElementById('roster-count-pill').textContent = `${team.players.length} Qualified`;
+      const listEl = document.getElementById('admin-roster-list');
+
+      listEl.innerHTML = team.players.map((pl, idx) => `
+        <div class="ng-well rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-display font-bold text-xs text-slate-900 truncate">${idx + 1}. ${pl.name}</div>
+            <div class="font-mono text-[10px] text-slate-600">${pl.enroll} • ${pl.dept} • ${pl.contact}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="editQualifiedPlayer(${idx})" aria-label="Edit player" class="ng-btn w-8 h-8 rounded-xl flex items-center justify-center text-blue-600">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="deleteQualifiedPlayer(${idx})" aria-label="Remove player" class="ng-btn w-8 h-8 rounded-xl flex items-center justify-center text-rose-600">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function resetPlayerForm() {
+      document.getElementById('edit-player-index').value = '-1';
+      document.getElementById('player-form-title').textContent = '+ Add Qualified Student';
+      document.getElementById('save-player-btn').querySelector('span').textContent = 'Save Qualified Player to Team';
+      document.getElementById('cancel-edit-player').classList.add('hidden');
+      document.getElementById('add-player-form').reset();
+    }
+
+    document.getElementById('cancel-edit-player').addEventListener('click', resetPlayerForm);
+
+    function editQualifiedPlayer(idx) {
+      const teamId = document.getElementById('admin-team-select').value;
+      const team = REGISTERED_TEAMS.find(t => t.teamId === teamId);
+      const pl = team.players[idx];
+      if (!pl) return;
+
+      document.getElementById('edit-player-index').value = idx;
+      document.getElementById('player-name-input').value = pl.name;
+      document.getElementById('player-enroll-input').value = pl.enroll;
+      document.getElementById('player-dept-input').value = pl.dept;
+      document.getElementById('player-contact-input').value = pl.contact;
+
+      document.getElementById('player-form-title').textContent = `Edit Student #${idx + 1}`;
+      document.getElementById('save-player-btn').querySelector('span').textContent = 'Update Student Details';
+      document.getElementById('cancel-edit-player').classList.remove('hidden');
+    }
+
+    function deleteQualifiedPlayer(idx) {
+      const teamId = document.getElementById('admin-team-select').value;
+      const team = REGISTERED_TEAMS.find(t => t.teamId === teamId);
+      const removed = team.players.splice(idx, 1);
+      renderAdminRosterList();
+      showToast(`Removed ${removed[0].name} from ${team.teamName}`);
+    }
+
+    document.getElementById('add-player-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const teamId = document.getElementById('admin-team-select').value;
+      const team = REGISTERED_TEAMS.find(t => t.teamId === teamId);
+      const editIdx = parseInt(document.getElementById('edit-player-index').value, 10);
+
+      const playerObj = {
+        name: document.getElementById('player-name-input').value.trim(),
+        enroll: document.getElementById('player-enroll-input').value.trim().toUpperCase(),
+        dept: document.getElementById('player-dept-input').value.trim(),
+        contact: document.getElementById('player-contact-input').value.trim()
+      };
+
+      if (editIdx >= 0) {
+        team.players[editIdx] = playerObj;
+        showToast(`Updated ${playerObj.name} in ${team.teamName}`);
+      } else {
+        team.players.push(playerObj);
+        showToast(`Added ${playerObj.name} to ${team.teamName}`);
+      }
+
+      resetPlayerForm();
+      renderAdminRosterList();
+    });
+
+    function renderAdminScoreAndPlayoffControls() {
+      const editorWrap = document.getElementById('admin-live-matches-editor');
+      editorWrap.innerHTML = LIVE_MATCHES.map((m, idx) => `
+        <div class="ng-well rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-slate-900">${m.sportName}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 block mb-1">${m.teamA.name}</label>
+              <input type="text" value="${m.teamA.score}" onchange="updateLiveMatchScore(${idx}, 'A', this.value)"
+                class="w-full rounded-xl bg-white/80 px-2.5 py-1.5 font-mono text-xs font-bold text-slate-900 border border-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 block mb-1">${m.teamB.name}</label>
+              <input type="text" value="${m.teamB.score}" onchange="updateLiveMatchScore(${idx}, 'B', this.value)"
+                class="w-full rounded-xl bg-white/80 px-2.5 py-1.5 font-mono text-xs font-bold text-blue-700 border border-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Playoff Finalist Quick-Selector
+      const advWrap = document.getElementById('admin-playoff-advancer');
+      const br = PLAYOFF_BRACKETS[selectedPlayoffSport];
+      advWrap.innerHTML = `
+        <div class="text-xs font-bold text-blue-700 uppercase">Active Bracket: ${selectedPlayoffSport}</div>
+        ${br.semis.map((sf, sIdx) => `
+          <div class="ng-well rounded-2xl p-3 space-y-2">
+            <div class="text-[10px] font-bold text-slate-500">${sf.label}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="advanceSemiWinner('${selectedPlayoffSport}', ${sIdx}, 1)"
+                class="ng-btn ${sf.winner === sf.team1.name ? 'is-active text-emerald-700' : 'text-slate-800'} rounded-xl py-2 px-2 text-xs font-bold">
+                ${sf.team1.name}
+              </button>
+              <button type="button" onclick="advanceSemiWinner('${selectedPlayoffSport}', ${sIdx}, 2)"
+                class="ng-btn ${sf.winner === sf.team2.name ? 'is-active text-emerald-700' : 'text-slate-800'} rounded-xl py-2 px-2 text-xs font-bold">
+                ${sf.team2.name}
+              </button>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function updateLiveMatchScore(matchIdx, side, newScore) {
+      if (side === 'A') LIVE_MATCHES[matchIdx].teamA.score = newScore;
+      else LIVE_MATCHES[matchIdx].teamB.score = newScore;
+      showToast(`Live score updated: ${LIVE_MATCHES[matchIdx].teamA.score} vs ${LIVE_MATCHES[matchIdx].teamB.score}`);
+    }
+
+    function advanceSemiWinner(sportKey, semiIdx, teamNum) {
+      const br = PLAYOFF_BRACKETS[sportKey];
+      const sf = br.semis[semiIdx];
+      const chosen = teamNum === 1 ? sf.team1 : sf.team2;
+      sf.winner = chosen.name;
+      if (semiIdx === 0) br.final.team1 = { dept: chosen.dept, name: chosen.name, score: 'TBD' };
+      else br.final.team2 = { dept: chosen.dept, name: chosen.name, score: 'TBD' };
+
+      renderAdminScoreAndPlayoffControls();
+      showToast(`${chosen.name} advanced to ${sportKey.toUpperCase()} Grand Final!`);
+    }
+
+    /* ------------------------------------------------------------------------
+       13. GENERAL RULES MODAL CONTROLS & INITIALIZATION
+       ------------------------------------------------------------------------ */
+    function openGeneralRulesModal() {
+      document.getElementById('rules-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeGeneralRulesModal() {
+      document.getElementById('rules-modal').classList.add('hidden');
+    }
+
+    // Initial Render
+    renderEventsFeed();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUNBHOOMI 2026-27 — Event & Playoffs</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="event-detail">
+  <!-- Sticky Top Header -->
+  <header class="top-header">
+    <div class="school-spectrum-bar"></div>
+    <div class="max-w-[1240px] mx-auto px-3.5 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md">
+          RB
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-sm md:text-base text-slate-900 leading-none">RUNBHOOMI 2026-27</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">ARKA JAIN University</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav">
+        <a data-nav="home" href="index.html" class="nav-item active">
+          <i data-lucide="home" class="w-4 h-4"></i> Home
+        </a>
+        <a data-nav="events" href="events.html" class="nav-item">
+          <i data-lucide="trophy" class="w-4 h-4"></i> Events
+        </a>
+        <a data-nav="scoreboard" href="scoreboard.html" class="nav-item">
+          <i data-lucide="activity" class="w-4 h-4"></i> Scoreboard
+        </a>
+        <a data-nav="leaderboard" href="leaderboard.html" class="nav-item">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Standings
+        </a>
+        <a data-nav="playoffs" href="playoffs.html" class="nav-item">
+          <i data-lucide="git-branch" class="w-4 h-4"></i> Playoffs
+        </a>
+        <a data-nav="community" href="community.html" class="nav-item">
+          <i data-lucide="image" class="w-4 h-4"></i> Community
+        </a>
+      </nav>
+
+      <!-- Fuzzy Search Bar -->
+      <div class="relative w-full md:w-72">
+        <div class="neo-well flex items-center gap-2 px-3 py-2">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          <input
+            type="search"
+            aria-label="Search"
+            oninput="handleSearchInput(this.value)"
+            class="w-full bg-transparent text-xs md:text-sm text-slate-800 outline-none"
+          />
+        </div>
+        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 neo-glass-elevated p-2 z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="app-container pt-5"></main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav">
+    <a data-nav="home" href="index.html" class="nav-item active">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span>Home</span>
+    </a>
+    <a data-nav="events" href="events.html" class="nav-item">
+      <i data-lucide="trophy" class="w-5 h-5"></i>
+      <span>Events</span>
+    </a>
+    <a data-nav="scoreboard" href="scoreboard.html" class="nav-item">
+      <i data-lucide="activity" class="w-5 h-5"></i>
+      <span>Scores</span>
+    </a>
+    <a data-nav="leaderboard" href="leaderboard.html" class="nav-item">
+      <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+      <span>Standings</span>
+    </a>
+    <a data-nav="playoffs" href="playoffs.html" class="nav-item">
+      <i data-lucide="git-branch" class="w-5 h-5"></i>
+      <span>Playoffs</span>
+    </a>
+    <a data-nav="community" href="community.html" class="nav-item">
+      <i data-lucide="image" class="w-5 h-5"></i>
+      <span>Community</span>
+    </a>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

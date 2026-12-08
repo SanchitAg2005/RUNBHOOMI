@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUNBHOOMI 2026-27 — Admin Console</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="top-header">
+    <div class="school-spectrum-bar"></div>
+    <div class="max-w-[1240px] mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md">
+          RB
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-sm md:text-base text-slate-900 leading-none">RUNBHOOMI ADMIN
+          </div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Sports Council Console</div>
+        </div>
+      </div>
+      <div id="admin-header-actions"></div>
+    </div>
+  </header>
+
+  <main id="admin-root" class="max-w-[1240px] mx-auto px-4 md:px-6 py-6"></main>
+
+  <div id="toast"
+    class="fixed bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200">
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const JWT_KEY = 'runbhoomi_jwt';
+      let activeAdminTab = 'teams';
+
+      const state = {
+        schools: JSON.parse(JSON.stringify(window.RUNBHOOMI_SCHOOLS)),
+        events: JSON.parse(JSON.stringify(window.RUNBHOOMI_EVENTS)),
+        teams: [],
+        community: []
+      };
+
+      function getJwtToken() {
+        return localStorage.getItem(JWT_KEY) || '';
+      }
+
+      function isAuthenticated() {
+        return Boolean(getJwtToken());
+      }
+
+      async function apiFetch(endpoint, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        const token = getJwtToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(endpoint, { ...options, headers });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401 || res.status === 403) {
+          if (endpoint !== '/api/admin/login') {
+            localStorage.removeItem(JWT_KEY);
+            render();
+          }
+          throw new Error(data.error || 'Invalid email or password');
+        }
+        if (!res.ok) {
+          throw new Error(data.error || `API Error (${res.status})`);
+        }
+        return data;
+      }
+
+        async function syncFromDB() {
+          try {
+              const data = await apiFetch('/api/state');
+              if (data) {
+                state.teams = data.teams || [];
+                state.community = data.community || [];
+                state.playoffs = data.playoffs || [];
+                (data.scores || []).forEach(sc => {
+                  const ev = state.events.find(e => e.id === sc.eventId);
+                  if (ev) {
+                    ev.status = sc.status || ev.status;
+                    ev.liveMatch.matchTitle = sc.matchTitle || ev.liveMatch.matchTitle;
+                    ev.liveMatch.teamA.name = sc.teamAName || ev.liveMatch.teamA.name;
+                    ev.liveMatch.teamA.school = sc.teamASchool || ev.liveMatch.teamA.school;
+                    ev.liveMatch.teamA.score = sc.scoreA ?? ev.liveMatch.teamA.score;
+                    ev.liveMatch.teamB.name = sc.teamBName || ev.liveMatch.teamB.name;
+                    ev.liveMatch.teamB.school = sc.teamBSchool || ev.liveMatch.teamB.school;
+                    ev.liveMatch.teamB.score = sc.scoreB ?? ev.liveMatch.teamB.score;
+                    ev.liveMatch.note = sc.note || ev.liveMatch.note;
+                  }
+                });
+                (data.eventMeta || []).forEach(m => {
+                  const ev = state.events.find(e => e.id === m.eventId);
+                  if (ev) {
+                    if (m.venue) ev.venue = m.venue;
+                    if (m.maleCoordinator) ev.coordinators.male = m.maleCoordinator;
+                    if (m.femaleCoordinator) ev.coordinators.female = m.femaleCoordinator;
+                  }
+                });
+              }
+          } catch (err) {
+            console.warn('Sync error:', err.message);
+          }
+        }
+
+        function showToast(msg) {
+          const toast = document.getElementById('toast');
+          toast.textContent = msg;
+          toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+          setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2'), 2600);
+        }
+
+        window.switchAdminTab = function (tab) {
+          activeAdminTab = tab;
+          render();
+        };
+
+        window.adminLogin = async function (e) {
+          e.preventDefault();
+          const email = document.getElementById('adm-login-email').value.trim();
+          const password = document.getElementById('adm-login-password').value;
+          try {
+            const data = await apiFetch('/api/admin/login', {
+              method: 'POST',
+              body: JSON.stringify({ email, password })
+            });
+            if (data && data.token) {
+              localStorage.setItem(JWT_KEY, data.token);
+              await syncFromDB();
+              showToast('Signed in');
+              render();
+            }
+          } catch (err) {
+            showToast(err.message || 'Login failed');
+          }
+        };
+
+        window.adminLogout = function () {
+          localStorage.removeItem(JWT_KEY);
+          showToast('Signed out');
+          render();
+        };
+
+        // 1. Register Team
+        window.adminCreateTeam = async function (e) {
+          e.preventDefault();
+          const school = document.getElementById('adm-new-team-school').value;
+          const teamName = document.getElementById('adm-new-team-name').value.trim();
+          const eventId = document.getElementById('adm-new-team-event').value;
+          const captain = document.getElementById('adm-new-team-captain').value.trim();
+          const contact = document.getElementById('adm-new-team-contact').value.trim();
+          if (!teamName) return;
+
+          const newTeam = { id: `team-${Date.now()}`, school, teamName, eventId, captain, contact, players: [] };
+          try {
+            await apiFetch('/api/teams', { method: 'POST', body: JSON.stringify(newTeam) });
+            state.teams.push(newTeam);
+            render();
+            showToast(`Registered team ${teamName}`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        // 2. Enter Qualified Student
+        window.adminAddPlayer = async function (e) {
+          e.preventDefault();
+          const teamId = document.getElementById('adm-team-select').value;
+          const name = document.getElementById('adm-player-name').value.trim();
+          const enrollment = document.getElementById('adm-player-enroll').value.trim();
+          const dept = document.getElementById('adm-player-dept').value.trim();
+          if (!teamId || !name || !enrollment) return;
+
+          const player = { name, enrollment, dept: dept || 'General' };
+          try {
+            await apiFetch(`/api/teams/${teamId}/players`, { method: 'POST', body: JSON.stringify(player) });
+            const team = state.teams.find(t => t.id === teamId);
+            if (team) team.players.push(player);
+            render();
+            showToast(`Added ${name}`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminEditTeam = async function (teamId) {
+          const team = state.teams.find(t => t.id === teamId);
+          if (!team) return;
+          const teamName = prompt('Edit Team Name:', team.teamName);
+          if (teamName === null) return;
+          const captain = prompt('Edit Captain Name:', team.captain || '');
+          if (captain === null) return;
+          const contact = prompt('Edit Contact:', team.contact || '');
+          if (contact === null) return;
+          try {
+            await apiFetch(`/api/teams/${teamId}`, {
+              method: 'PUT',
+              body: JSON.stringify({ teamName: teamName.trim(), captain: captain.trim(), contact: contact.trim() })
+            });
+            team.teamName = teamName.trim();
+            team.captain = captain.trim();
+            team.contact = contact.trim();
+            render();
+            showToast('Team updated');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminDeleteTeam = async function (teamId) {
+          if (!confirm('Delete this team and all its players?')) return;
+          try {
+            await apiFetch(`/api/teams/${teamId}`, { method: 'DELETE' });
+            state.teams = state.teams.filter(t => t.id !== teamId);
+            render();
+            showToast('Team deleted');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminEditPlayer = async function (teamId, idx) {
+          const team = state.teams.find(t => t.id === teamId);
+          if (!team || !team.players || !team.players[idx]) return;
+          const p = team.players[idx];
+          const name = prompt('Edit Student Name:', p.name);
+          if (name === null) return;
+          const enrollment = prompt('Edit Enrollment ID:', p.enrollment);
+          if (enrollment === null) return;
+          const dept = prompt('Edit Department:', p.dept || 'General');
+          if (dept === null) return;
+          try {
+            await apiFetch(`/api/teams/${teamId}/players/${idx}`, {
+              method: 'PUT',
+              body: JSON.stringify({ name: name.trim(), enrollment: enrollment.trim(), dept: dept.trim() || 'General' })
+            });
+            team.players[idx] = { name: name.trim(), enrollment: enrollment.trim(), dept: dept.trim() || 'General' };
+            render();
+            showToast('Player updated');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminDeletePlayer = async function (teamId, idx) {
+          if (!confirm('Remove this student?')) return;
+          try {
+            await apiFetch(`/api/teams/${teamId}/players/${idx}`, { method: 'DELETE' });
+            const team = state.teams.find(t => t.id === teamId);
+            if (team && team.players) team.players.splice(idx, 1);
+            render();
+            showToast('Player removed');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        // 3. Live Scoreboard (Sport-Aware)
+        let selectedScoreEventId = state.events[0]?.id || 'cricket-boys';
+
+        function getSportConfig(eventId) {
+          if (eventId === 'cricket-boys' || eventId === 'cricket-girls') {
+            return {
+              buttons: [{ d: -1, l: '-1' }, { d: 1, l: '+1' }, { d: 4, l: '+4' }, { d: 6, l: '+6' }],
+              detailLabel: 'Overs',
+              detailPlaceholder: 'e.g. 8.4 Overs'
+            };
+          }
+          if (eventId === 'football-boys' || eventId === 'handball-boys') {
+            return {
+              buttons: [{ d: -1, l: '-1' }, { d: 1, l: '+1 Goal' }],
+              detailLabel: 'Half',
+              detailPlaceholder: 'e.g. 2nd Half • 34\''
+            };
+          }
+          if (eventId === 'basketball-boys') {
+            return {
+              buttons: [{ d: -1, l: '-1' }, { d: 1, l: '+1' }, { d: 2, l: '+2' }, { d: 3, l: '+3' }],
+              detailLabel: 'Quarter',
+              detailPlaceholder: 'e.g. Q3 • 04:12'
+            };
+          }
+          if (eventId === 'volleyball-boys' || eventId === 'table-tennis' || eventId === 'tug-of-war') {
+            return {
+              buttons: [{ d: -1, l: '-1' }, { d: 1, l: '+1 Set/Pt' }],
+              detailLabel: 'Set / Point',
+              detailPlaceholder: 'e.g. Set 2 • 18-15'
+            };
+          }
+          return {
+            buttons: [{ d: -1, l: '-1' }, { d: 1, l: '+1 Pt' }],
+            detailLabel: 'Time / Weight / Points',
+            detailPlaceholder: 'e.g. 10.82s / 145kg / 12 pts'
+          };
+        }
+
+        window.bumpScore = function (inputId, delta) {
+          const el = document.getElementById(inputId);
+          const cur = parseInt(el.value, 10);
+          const next = isNaN(cur) ? Math.max(0, delta) : Math.max(0, cur + delta);
+          el.value = String(next);
+        };
+
+        window.loadEventScoreToForm = function (eventId) {
+          selectedScoreEventId = eventId;
+          render();
+        };
+
+        window.adminUpdateScore = async function (e) {
+          e.preventDefault();
+          const eventId = document.getElementById('adm-score-event').value;
+          const detailVal = (document.getElementById('adm-score-detail')?.value || '').trim();
+          const noteVal = document.getElementById('adm-score-note').value.trim();
+          const combinedNote = detailVal && !noteVal.includes(detailVal)
+            ? (noteVal ? `${detailVal} • ${noteVal}` : detailVal)
+            : noteVal;
+
+          const payload = {
+            matchTitle: document.getElementById('adm-score-title').value.trim(),
+            teamAName: document.getElementById('adm-score-ta-name').value.trim(),
+            teamASchool: document.getElementById('adm-score-ta-school').value,
+            scoreA: document.getElementById('adm-score-a').value.trim(),
+            teamBName: document.getElementById('adm-score-tb-name').value.trim(),
+            teamBSchool: document.getElementById('adm-score-tb-school').value,
+            scoreB: document.getElementById('adm-score-b').value.trim(),
+            status: document.getElementById('adm-score-status').value,
+            note: combinedNote
+          };
+
+          try {
+            await apiFetch(`/api/events/${eventId}/score`, { method: 'PUT', body: JSON.stringify(payload) });
+            await syncFromDB();
+            render();
+            showToast('Live scoreboard published!');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        // 3b. Playoffs
+        let selectedPlayoffEventId = state.events[0]?.id || 'cricket-boys';
+
+        function getPlayoffRecord(eventId) {
+          if (!state.playoffs) state.playoffs = [];
+          let rec = state.playoffs.find(p => p.eventId === eventId);
+          if (!rec) {
+            rec = { eventId, quarterFinals: [], semiFinals: [], final: [] };
+            state.playoffs.push(rec);
+          }
+          rec.quarterFinals = rec.quarterFinals || [];
+          rec.semiFinals = rec.semiFinals || [];
+          rec.final = rec.final || [];
+          return rec;
+        }
+
+        window.selectPlayoffEvent = function (eventId) {
+          selectedPlayoffEventId = eventId;
+          render();
+        };
+
+        window.addPlayoffMatch = function (roundKey) {
+          const rec = getPlayoffRecord(selectedPlayoffEventId);
+          rec[roundKey].push({ team1: '', school1: 'SOET', score1: '', team2: '', school2: 'SOCM', score2: '', winner: '' });
+          render();
+        };
+
+        window.removePlayoffMatch = function (roundKey, idx) {
+          const rec = getPlayoffRecord(selectedPlayoffEventId);
+          rec[roundKey].splice(idx, 1);
+          render();
+        };
+
+        window.updatePlayoffField = function (roundKey, idx, field, value) {
+          const rec = getPlayoffRecord(selectedPlayoffEventId);
+          if (rec[roundKey][idx]) rec[roundKey][idx][field] = value;
+        };
+
+        window.adminSavePlayoffs = async function (e) {
+          e.preventDefault();
+          const rec = getPlayoffRecord(selectedPlayoffEventId);
+          try {
+            await apiFetch(`/api/events/${selectedPlayoffEventId}/playoffs`, {
+              method: 'PUT',
+              body: JSON.stringify({
+                quarterFinals: rec.quarterFinals,
+                semiFinals: rec.semiFinals,
+                final: rec.final
+              })
+            });
+            showToast('Playoffs saved!');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        // 4. Community Photos
+        window.adminAddCommunityPost = async function (e) {
+          e.preventDefault();
+          const imageUrl = document.getElementById('adm-post-img').value.trim();
+          const caption = document.getElementById('adm-post-caption').value.trim();
+          const school = document.getElementById('adm-post-school').value;
+          if (!imageUrl || !caption) return;
+
+          const post = { id: `post-${Date.now()}`, imageUrl, caption, school, createdAt: new Date().toLocaleDateString() };
+          try {
+            await apiFetch('/api/community', { method: 'POST', body: JSON.stringify(post) });
+            state.community.unshift(post);
+            render();
+            showToast('Photo published');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminEditCommunityPost = async function (postId) {
+          const post = state.community.find(p => p.id === postId);
+          if (!post) return;
+          const newCaption = prompt('Edit caption:', post.caption);
+          if (newCaption === null) return;
+          try {
+            await apiFetch(`/api/community/${postId}`, { method: 'PUT', body: JSON.stringify({ caption: newCaption }) });
+            post.caption = newCaption;
+            render();
+            showToast('Post updated');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        window.adminDeleteCommunityPost = async function (postId) {
+          try {
+            await apiFetch(`/api/community/${postId}`, { method: 'DELETE' });
+            state.community = state.community.filter(p => p.id !== postId);
+            render();
+            showToast('Post deleted');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+          // 5. Venue & Faculty Coordinators
+          window.loadEventMetaToForm = function (eventId) {
+            const ev = state.events.find(x => x.id === eventId);
+            if (!ev) return;
+            document.getElementById('adm-meta-venue').value = ev.venue || '';
+            document.getElementById('adm-meta-male').value = ev.coordinators.male || '';
+            document.getElementById('adm-meta-male-contact').value = ev.coordinators.maleContact || '';
+            document.getElementById('adm-meta-female').value = ev.coordinators.female || '';
+            document.getElementById('adm-meta-female-contact').value = ev.coordinators.femaleContact || '';
+          };
+
+      window.adminUpdateEventMeta = async function (e) {
+        e.preventDefault();
+        const eventId = document.getElementById('adm-meta-event').value;
+        const payload = {
+          venue: document.getElementById('adm-meta-venue').value.trim(),
+          maleCoordinator: document.getElementById('adm-meta-male').value.trim(),
+          maleContact: document.getElementById('adm-meta-male-contact').value.trim(),
+          femaleCoordinator: document.getElementById('adm-meta-female').value.trim(),
+          femaleContact: document.getElementById('adm-meta-female-contact').value.trim()
+        };
+        try {
+          await apiFetch(`/api/events/${eventId}/meta`, { method: 'PUT', body: JSON.stringify(payload) });
+            await syncFromDB();
+            render();
+            showToast('Venue & coordinators saved to MongoDB');
+          } catch (err) {
+            showToast(err.message);
+          }
+        };
+
+        function renderTabContent() {
+          if (activeAdminTab === 'teams') {
+            return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <form onsubmit="adminCreateTeam(event)" class="neo-glass p-5 space-y-3 h-fit">
+                <h2 class="text-lg font-bold text-slate-900">Register Team</h2>
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="adm-new-team-school" class="neo-well px-3 py-2.5 text-sm outline-none">
+                    ${state.schools.map(s => `<option value="${s.code}">${s.code} (${s.colorName})</option>`).join('')}
+                  </select>
+                  <select id="adm-new-team-event" class="neo-well px-3 py-2.5 text-sm outline-none">
+                    ${state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('')}
+                  </select>
+                </div>
+                <input id="adm-new-team-name" type="text" placeholder="Team Name" required class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="adm-new-team-captain" type="text" placeholder="Captain Name" class="neo-well px-3 py-2.5 text-sm outline-none" />
+                  <input id="adm-new-team-contact" type="text" placeholder="Contact No." class="neo-well px-3 py-2.5 text-sm outline-none" />
+                </div>
+                <button type="submit" class="neo-btn neo-btn-primary w-full">Create Team</button>
+              </form>
+
+              <div class="neo-glass p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Registered Teams (${state.teams.length})</h3>
+                <div class="space-y-2 max-h-96 overflow-y-auto">
+                  ${state.teams.length === 0 ? '<p class="text-xs text-slate-500">No teams registered yet.</p>' : state.teams.map(t => `
+                    <div class="neo-well p-3 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">${t.teamName} <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white ml-1">${t.school}</span></div>
+                        <div class="text-slate-500">Capt: ${t.captain || '—'} • ${(t.players || []).length} players</div>
+                      </div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button onclick="adminEditTeam('${t.id}')" class="neo-btn text-xs px-2.5 py-1 min-h-0">Edit</button>
+                        <button onclick="adminDeleteTeam('${t.id}')" class="neo-btn text-xs px-2.5 py-1 min-h-0 text-red-600">Delete</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+          }
+
+          if (activeAdminTab === 'students') {
+            return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <form onsubmit="adminAddPlayer(event)" class="neo-glass p-5 space-y-3 h-fit">
+                <h2 class="text-lg font-bold text-slate-900">Enter Qualified Student</h2>
+                <select id="adm-team-select" class="w-full neo-well px-3 py-2.5 text-sm outline-none">
+                  ${state.teams.length ? state.teams.map(t => `<option value="${t.id}">${t.teamName} (${t.school})</option>`).join('') : '<option value="">Register a team first</option>'}
+                </select>
+                <input id="adm-player-name" type="text" placeholder="Student Full Name" required class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="adm-player-enroll" type="text" placeholder="Enrollment No." required class="neo-well px-3 py-2.5 text-sm outline-none" />
+                  <input id="adm-player-dept" type="text" placeholder="Department" class="neo-well px-3 py-2.5 text-sm outline-none" />
+                </div>
+                <button type="submit" class="neo-btn neo-btn-primary w-full">Add Qualified Player</button>
+              </form>
+
+              <div class="neo-glass p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Team Rosters</h3>
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                  ${state.teams.map(t => `
+                    <div class="neo-well p-3">
+                      <div class="font-bold text-xs text-slate-800 mb-1.5">${t.teamName} (${t.school})</div>
+                      ${(t.players || []).length === 0 ? '<div class="text-xs text-slate-400">No players added</div>' : (t.players || []).map((p, i) => `
+                        <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-200/40 last:border-0 text-slate-600">
+                          <span class="truncate">${i + 1}. ${p.name} <span class="font-mono text-slate-400">(${p.enrollment})</span></span>
+                          <div class="flex gap-1 shrink-0">
+                            <button onclick="adminEditPlayer('${t.id}', ${i})" class="neo-btn text-[11px] px-2 py-0.5 min-h-0">Edit</button>
+                            <button onclick="adminDeletePlayer('${t.id}', ${i})" class="neo-btn text-[11px] px-2 py-0.5 min-h-0 text-red-600">Del</button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+          }
+
+            if (activeAdminTab === 'scoreboard') {
+          const ev = state.events.find(x => x.id === selectedScoreEventId) || state.events[0];
+          const sportCfg = getSportConfig(ev.id);
+          const scoreAVal = ev.liveMatch.teamA.score === '—' ? '0' : ev.liveMatch.teamA.score;
+          const scoreBVal = ev.liveMatch.teamB.score === '—' ? '0' : ev.liveMatch.teamB.score;
+            return `
+            <form onsubmit="adminUpdateScore(event)" class="neo-glass p-5 md:p-6 max-w-2xl mx-auto space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Live Scoreboard Console</h2>
+                <span class="text-xs font-semibold text-slate-500">Auto-syncs to public scoreboard</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Event</label>
+                  <select id="adm-score-event" onchange="loadEventScoreToForm(this.value)" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                    ${state.events.map(e => `<option value="${e.id}" ${e.id === ev.id ? 'selected' : ''}>${e.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Status</label>
+                  <select id="adm-score-status" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                    <option value="LIVE" ${ev.status === 'LIVE' ? 'selected' : ''}>LIVE</option>
+                    <option value="UPCOMING" ${ev.status === 'UPCOMING' ? 'selected' : ''}>UPCOMING</option>
+                    <option value="COMPLETED" ${ev.status === 'COMPLETED' ? 'selected' : ''}>COMPLETED</option>
+                  </select>
+                </div>
+              </div>
+
+              <input id="adm-score-title" type="text" value="${ev.liveMatch.matchTitle || ''}" placeholder="Match Title (e.g. Semi-Final 1 • Main Ground)" class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="neo-well p-3.5 space-y-2">
+                  <div class="text-xs font-bold text-slate-500 uppercase">Team A</div>
+                  <select id="adm-score-ta-school" class="w-full bg-white/80 rounded-lg px-2.5 py-2 text-xs font-bold outline-none">
+                    ${state.schools.map(s => `<option value="${s.code}" ${s.code === ev.liveMatch.teamA.school ? 'selected' : ''}>${s.code} (${s.colorName})</option>`).join('')}
+                  </select>
+                  <input id="adm-score-ta-name" type="text" value="${ev.liveMatch.teamA.name || ''}" placeholder="Team A Name" class="w-full bg-white/80 rounded-lg px-2.5 py-2 text-sm outline-none" />
+                  <input id="adm-score-a" type="text" value="${scoreAVal}" class="w-full bg-white rounded-lg px-3 py-2 font-mono text-lg font-bold text-center outline-none" />
+                  <div class="flex flex-wrap gap-1 justify-center">
+                    ${sportCfg.buttons.map(b => `<button type="button" onclick="bumpScore('adm-score-a', ${b.d})" class="neo-btn px-2.5 py-1 text-xs">${b.l}</button>`).join('')}
+                  </div>
+                </div>
+
+                <div class="neo-well p-3.5 space-y-2">
+                  <div class="text-xs font-bold text-slate-500 uppercase">Team B</div>
+                  <select id="adm-score-tb-school" class="w-full bg-white/80 rounded-lg px-2.5 py-2 text-xs font-bold outline-none">
+                    ${state.schools.map(s => `<option value="${s.code}" ${s.code === ev.liveMatch.teamB.school ? 'selected' : ''}>${s.code} (${s.colorName})</option>`).join('')}
+                  </select>
+                  <input id="adm-score-tb-name" type="text" value="${ev.liveMatch.teamB.name || ''}" placeholder="Team B Name" class="w-full bg-white/80 rounded-lg px-2.5 py-2 text-sm outline-none" />
+                  <input id="adm-score-b" type="text" value="${scoreBVal}" class="w-full bg-white rounded-lg px-3 py-2 font-mono text-lg font-bold text-center outline-none" />
+                  <div class="flex flex-wrap gap-1 justify-center">
+                    ${sportCfg.buttons.map(b => `<button type="button" onclick="bumpScore('adm-score-b', ${b.d})" class="neo-btn px-2.5 py-1 text-xs">${b.l}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-xs font-bold text-slate-600">${sportCfg.detailLabel}</label>
+                <input id="adm-score-detail" type="text" placeholder="${sportCfg.detailPlaceholder}" class="w-full neo-well px-3 py-2 text-sm mt-1 outline-none" />
+              </div>
+
+              <input id="adm-score-note" type="text" value="${ev.liveMatch.note || ''}" placeholder="Live commentary / match note..." class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+              <button type="submit" class="neo-btn neo-btn-primary w-full">Publish Live Score</button>
+            </form>
+            `;
+        }
+
+            if (activeAdminTab === 'playoffs') {
+          const rec = getPlayoffRecord(selectedPlayoffEventId);
+          const renderRound = (title, roundKey, matches) => `
+            <div class="neo-well p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">${title}</h3>
+                <button type="button" onclick="addPlayoffMatch('${roundKey}')" class="neo-btn text-xs px-3 py-1 min-h-0">+ Add Match</button>
+              </div>
+              ${matches.length === 0 ? '<p class="text-xs text-slate-400">No matchups added yet.</p>' : matches.map((m, idx) => `
+                <div class="bg-white/80 rounded-xl p-3 space-y-2 border border-slate-200/70">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">Match ${idx + 1}</span>
+                    <button type="button" onclick="removePlayoffMatch('${roundKey}', ${idx})" class="text-xs font-semibold text-red-600 hover:underline">Remove</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" value="${m.team1 || ''}" onchange="updatePlayoffField('${roundKey}', ${idx}, 'team1', this.value)" placeholder="Team 1" class="neo-well px-2.5 py-1.5 text-xs outline-none" />
+                    <select onchange="updatePlayoffField('${roundKey}', ${idx}, 'school1', this.value)" class="neo-well px-2.5 py-1.5 text-xs outline-none">
+                      ${state.schools.map(s => `<option value="${s.code}" ${s.code === m.school1 ? 'selected' : ''}>${s.code}</option>`).join('')}
+                    </select>
+                    <input type="text" value="${m.score1 || ''}" onchange="updatePlayoffField('${roundKey}', ${idx}, 'score1', this.value)" placeholder="Score 1" class="neo-well px-2.5 py-1.5 text-xs outline-none" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input type="text" value="${m.team2 || ''}" onchange="updatePlayoffField('${roundKey}', ${idx}, 'team2', this.value)" placeholder="Team 2" class="neo-well px-2.5 py-1.5 text-xs outline-none" />
+                    <select onchange="updatePlayoffField('${roundKey}', ${idx}, 'school2', this.value)" class="neo-well px-2.5 py-1.5 text-xs outline-none">
+                      ${state.schools.map(s => `<option value="${s.code}" ${s.code === m.school2 ? 'selected' : ''}>${s.code}</option>`).join('')}
+                    </select>
+                    <input type="text" value="${m.score2 || ''}" onchange="updatePlayoffField('${roundKey}', ${idx}, 'score2', this.value)" placeholder="Score 2" class="neo-well px-2.5 py-1.5 text-xs outline-none" />
+                  </div>
+                  <input type="text" value="${m.winner || ''}" onchange="updatePlayoffField('${roundKey}', ${idx}, 'winner', this.value)" placeholder="Winner (e.g. Team 1)" class="w-full neo-well px-2.5 py-1.5 text-xs outline-none" />
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return `
+            <form onsubmit="adminSavePlayoffs(event)" class="neo-glass p-5 md:p-6 max-w-3xl mx-auto space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-slate-900">Playoffs Bracket</h2>
+                <select onchange="selectPlayoffEvent(this.value)" class="neo-well px-3 py-2 text-sm outline-none">
+                  ${state.events.map(ev => `<option value="${ev.id}" ${ev.id === selectedPlayoffEventId ? 'selected' : ''}>${ev.name}</option>`).join('')}
+                </select>
+              </div>
+              ${renderRound('Quarter-Finals', 'quarterFinals', rec.quarterFinals)}
+              ${renderRound('Semi-Finals', 'semiFinals', rec.semiFinals)}
+              ${renderRound('Final', 'final', rec.final)}
+              <button type="submit" class="neo-btn neo-btn-primary w-full">Save Playoffs</button>
+            </form>
+          `;
+        }
+
+            if (activeAdminTab === 'community') {
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <form onsubmit="adminAddCommunityPost(event)" class="neo-glass p-5 space-y-3 h-fit">
+                <h2 class="text-lg font-bold text-slate-900">Upload Community Photo</h2>
+                <input id="adm-post-img" type="url" placeholder="Photo URL (https://...)" required class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+                <input id="adm-post-caption" type="text" placeholder="Photo caption" required class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+                <select id="adm-post-school" class="w-full neo-well px-3 py-2.5 text-sm outline-none">
+                  ${state.schools.map(s => `<option value="${s.code}">${s.code} — ${s.shortName}</option>`).join('')}
+                </select>
+                <button type="submit" class="neo-btn neo-btn-primary w-full">Publish Photo Post</button>
+              </form>
+
+              <div class="neo-glass p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Manage Posts (${state.community.length})</h3>
+                <div class="space-y-2.5 max-h-96 overflow-y-auto">
+                  ${state.community.length === 0 ? '<p class="text-xs text-slate-500">No photos uploaded yet.</p>' : state.community.map(p => `
+                    <div class="neo-well p-3 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <img src="${p.imageUrl}" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-200" />
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-slate-800 truncate">${p.caption}</div>
+                          <div class="text-[11px] text-slate-500">${p.school} • ${p.createdAt || ''}</div>
+                        </div>
+                      </div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button onclick="adminEditCommunityPost('${p.id}')" class="neo-btn text-xs px-2.5">Edit</button>
+                        <button onclick="adminDeleteCommunityPost('${p.id}')" class="neo-btn text-xs px-2.5 text-red-600">Delete</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+              if (activeAdminTab === 'venue') {
+          const firstEv = state.events[0];
+              return `
+              <form onsubmit="adminUpdateEventMeta(event)" class="neo-glass p-5 md:p-6 max-w-xl mx-auto space-y-3">
+                <h2 class="text-lg font-bold text-slate-900">Edit Venue & Faculty Coordinators</h2>
+                <p class="text-xs text-slate-500">Saved directly to MongoDB and shown on Events & Playoff pages.</p>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Select Event</label>
+                  <select id="adm-meta-event" onchange="loadEventMetaToForm(this.value)" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                    ${state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Venue</label>
+                  <input id="adm-meta-venue" type="text" value="${firstEv.venue}" required class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Male Faculty Coordinator</label>
+                  <input id="adm-meta-male" type="text" value="${firstEv.coordinators.male}" required class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Male Coordinator Contact No. (Optional)</label>
+                  <input id="adm-meta-male-contact" type="text" value="${firstEv.coordinators.maleContact || ''}" placeholder="Leave blank to hide" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Female Faculty Coordinator</label>
+                  <input id="adm-meta-female" type="text" value="${firstEv.coordinators.female}" required class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Female Coordinator Contact No. (Optional)</label>
+                  <input id="adm-meta-female-contact" type="text" value="${firstEv.coordinators.femaleContact || ''}" placeholder="Leave blank to hide" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                </div>
+                <button type="submit" class="neo-btn neo-btn-primary w-full mt-2">Save Venue & Coordinators</button>
+              </form>
+              `;
+        }
+      }
+
+              function render() {
+        const root = document.getElementById('admin-root');
+              const actions = document.getElementById('admin-header-actions');
+
+              if (!isAuthenticated()) {
+                actions.innerHTML = '';
+              root.innerHTML = `
+              <div class="max-w-md mx-auto mt-10 neo-glass-elevated p-6 md:p-8 relative overflow-hidden">
+                <div class="school-spectrum-bar absolute top-0 left-0 right-0"></div>
+                <div class="flex items-center gap-2.5 mb-4 pt-2">
+                  <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h1 class="text-xl font-extrabold text-slate-900">Admin JWT Sign In</h1>
+                    <p class="text-xs text-slate-500">Dedicated Sports Council Portal</p>
+                  </div>
+                </div>
+                <form onsubmit="adminLogin(event)" class="space-y-3">
+                  <div>
+                    <label class="text-xs font-bold text-slate-600">Email</label>
+                    <input id="adm-login-email" type="email" required class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-slate-600">Password</label>
+                    <input id="adm-login-password" type="password" required class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                  </div>
+                  <button type="submit" class="neo-btn neo-btn-primary w-full mt-2">Sign In</button>
+                </form>
+              </div>
+              `;
+        } else {
+          const tabs = [
+              {id: 'teams', label: 'Register Team' },
+              {id: 'students', label: 'Qualified Students' },
+              {id: 'scoreboard', label: 'Live Scoreboard' },
+              {id: 'playoffs', label: 'Playoffs' },
+              {id: 'community', label: 'Community Photos' },
+              {id: 'venue', label: 'Venue & Coordinators' }
+              ];
+              actions.innerHTML = `
+              <button onclick="adminLogout()" class="neo-btn text-xs text-red-600">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+              </button>
+              `;
+              root.innerHTML = `
+              <div class="flex flex-wrap gap-2 mb-6">
+                ${tabs.map(t => `
+                <button onclick="switchAdminTab('${t.id}')"
+                  class="px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition ${activeAdminTab === t.id ? 'bg-slate-900 text-white shadow-md' : 'bg-white/75 text-slate-600 hover:bg-white'}">
+                  ${t.label}
+                </button>
+              `).join('')}
+              </div>
+              ${renderTabContent()}
+          `;
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        if (isAuthenticated()) await syncFromDB();
+        render();
+      });
+    })();
+  </script>
+</body>
+
+</html>

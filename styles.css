@@ -1,0 +1,303 @@
+/* ==========================================================================
+   RUNBHOOMI 2026-27 — Production Light Neo-Glass Design System
+   Mobile-First Responsive + Official School Color Accents
+   ========================================================================== */
+
+:root {
+  /* Light Neo-Glass Canvas & Surfaces */
+  --bg-canvas: #eef2f9;
+  --bg-gradient: radial-gradient(circle at 12% 8%, rgba(239, 68, 68, 0.08), transparent 36%),
+                 radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.09), transparent 38%),
+                 radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.07), transparent 42%),
+                 linear-gradient(145deg, #e7edf7 0%, #f3f6fc 50%, #e4ebf5 100%);
+
+  --glass-surface: rgba(255, 255, 255, 0.72);
+  --glass-elevated: rgba(255, 255, 255, 0.88);
+  --glass-well: rgba(216, 224, 238, 0.52);
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Specular Borders & Neo Shadows */
+  --border-lit: rgba(255, 255, 255, 0.96);
+  --border-shade: rgba(148, 163, 184, 0.32);
+  --shadow-neo: -8px -8px 20px rgba(255, 255, 255, 0.85),
+                10px 12px 26px rgba(133, 149, 175, 0.28);
+  --shadow-neo-sm: -4px -4px 10px rgba(255, 255, 255, 0.85),
+                   5px 6px 14px rgba(133, 149, 175, 0.24);
+  --shadow-inset: inset 3px 3px 7px rgba(133, 149, 175, 0.32),
+                  inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+
+  /* Official School Dress Code Colors (from Brochure) */
+  --school-soet: #ef4444;       /* Red - Engineering & IT */
+  --school-soet-soft: rgba(239, 68, 68, 0.12);
+  --school-socm: #10b981;       /* Green - Commerce & Management */
+  --school-socm-soft: rgba(16, 185, 129, 0.12);
+  --school-sohl: #475569;       /* White/Slate - Humanities, Law, Biotech, Optometry, Emversity */
+  --school-sohl-bg: #ffffff;
+  --school-sohl-soft: rgba(100, 116, 139, 0.12);
+  --school-sopn: #3b82f6;       /* Blue - Pharmacy & Nursing */
+  --school-sopn-soft: rgba(59, 130, 246, 0.12);
+  --school-fac: #f59e0b;        /* Yellow/Amber - Faculty */
+  --school-fac-soft: rgba(245, 158, 11, 0.14);
+
+  /* Layout */
+  --nav-height-mobile: 68px;
+  --header-height: 64px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-canvas);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ==========================================================================
+   5-COLOR SCHOOL SPECTRUM ACCENT BAR
+   ========================================================================== */
+.school-spectrum-bar {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--school-soet) 0% 20%,
+    var(--school-socm) 20% 40%,
+    #cbd5e1 40% 60%,
+    var(--school-sopn) 60% 80%,
+    var(--school-fac) 80% 100%
+  );
+}
+
+/* ==========================================================================
+   NEO-GLASS SURFACES & BUTTONS
+   ========================================================================== */
+.neo-glass {
+  background: var(--glass-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-lit);
+  border-bottom-color: var(--border-shade);
+  border-right-color: var(--border-shade);
+  box-shadow: var(--shadow-neo);
+  border-radius: var(--radius-lg);
+}
+
+.neo-glass-elevated {
+  background: var(--glass-elevated);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-lit);
+  border-bottom-color: var(--border-shade);
+  border-right-color: var(--border-shade);
+  box-shadow: var(--shadow-neo);
+  border-radius: var(--radius-lg);
+}
+
+.neo-well {
+  background: var(--glass-well);
+  box-shadow: var(--shadow-inset);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+  background: var(--glass-elevated);
+  border: 1px solid var(--border-lit);
+  box-shadow: var(--shadow-neo-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.neo-btn:active {
+  transform: scale(0.97);
+  box-shadow: var(--shadow-inset);
+}
+
+.neo-btn-primary {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+}
+
+.neo-btn-primary:hover {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+}
+
+/* ==========================================================================
+   APP SHELL & RESPONSIVE NAVIGATION
+   ========================================================================== */
+.app-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 14px calc(var(--nav-height-mobile) + 24px);
+}
+
+@media (min-width: 768px) {
+  .app-container {
+    padding: 0 24px 40px;
+  }
+}
+
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(238, 242, 249, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.desktop-nav {
+  display: none;
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--nav-height-mobile);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 -6px 24px rgba(133, 149, 175, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px env(safe-area-inset-bottom);
+}
+
+@media (min-width: 768px) {
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: all 0.18s ease;
+}
+
+.nav-item.active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+@media (min-width: 768px) {
+  .nav-item {
+    flex-direction: row;
+    gap: 7px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ==========================================================================
+   SCHOOL COLOR BADGES & ACCENTS
+   ========================================================================== */
+.badge-soet { background: var(--school-soet-soft); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.35); }
+.badge-socm { background: var(--school-socm-soft); color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); }
+.badge-sohl { background: #ffffff; color: #334155; border: 1px solid rgba(100, 116, 139, 0.45); }
+.badge-sopn { background: var(--school-sopn-soft); color: #1d4ed8; border: 1px solid rgba(59, 130, 246, 0.35); }
+.badge-fac  { background: var(--school-fac-soft); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+.dot-soet { background: var(--school-soet); }
+.dot-socm { background: var(--school-socm); }
+.dot-sohl { background: #ffffff; border: 2px solid #64748b; }
+.dot-sopn { background: var(--school-sopn); }
+.dot-fac  { background: var(--school-fac); }
+
+/* ==========================================================================
+   PLAYOFF BRACKET & SCOREBOARD
+   ========================================================================== */
+.bracket-scroll {
+  overflow-x: auto;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bracket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(230px, 1fr));
+  gap: 18px;
+  min-width: 720px;
+}
+
+.live-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  animation: pulse-ring 1.6s infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+  70%  { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
