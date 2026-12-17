@@ -45,9 +45,14 @@ const ScoreSchema = new mongoose.Schema({
   teamAName: String,
   teamASchool: String,
   scoreA: String,
+  teamADetail: String,
   teamBName: String,
   teamBSchool: String,
   scoreB: String,
+  teamBDetail: String,
+  sportData: mongoose.Schema.Types.Mixed,
+  winner: String,
+  winnerTeamId: String,
   status: String,
   note: String
 });
@@ -64,9 +69,16 @@ const EventMetaSchema = new mongoose.Schema({
 const CommunitySchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   imageUrl: String,
+  cloudinaryPublicId: String,
   caption: String,
   school: String,
   createdAt: String
+});
+
+const SchoolPointsSchema = new mongoose.Schema({
+  schoolCode: { type: String, required: true, unique: true },
+  inaugurationMarks: { type: Number, default: 0 },
+  points: { type: Number, default: 0 }
 });
 
 const PlayoffSchema = new mongoose.Schema({
@@ -76,12 +88,21 @@ const PlayoffSchema = new mongoose.Schema({
   final: Array
 });
 
+const ProfilePhotoSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  name: String,
+  role: String,
+  imageUrl: String
+});
+
 const LoginDetail = mongoose.models.LoginDetail || mongoose.model('LoginDetail', LoginDetailSchema, 'login_details');
 const Team = mongoose.models.Team || mongoose.model('Team', TeamSchema);
 const Score = mongoose.models.Score || mongoose.model('Score', ScoreSchema);
 const EventMeta = mongoose.models.EventMeta || mongoose.model('EventMeta', EventMetaSchema);
 const Community = mongoose.models.Community || mongoose.model('Community', CommunitySchema);
 const Playoff = mongoose.models.Playoff || mongoose.model('Playoff', PlayoffSchema);
+const SchoolPoints = mongoose.models.SchoolPoints || mongoose.model('SchoolPoints', SchoolPointsSchema);
+const ProfilePhoto = mongoose.models.ProfilePhoto || mongoose.model('ProfilePhoto', ProfilePhotoSchema);
 
 function verifyPassword(inputPassword, userDoc) {
   if (userDoc.passwordHash) {
@@ -135,14 +156,15 @@ app.post('/api/admin/login', async (req, res) => {
 app.get('/api/state', async (req, res) => {
   try {
     await connectDB();
-    const [teams, scores, eventMeta, community, playoffs] = await Promise.all([
+    const [teams, scores, eventMeta, community, playoffs, schoolPoints] = await Promise.all([
       Team.find().lean(),
       Score.find().lean(),
       EventMeta.find().lean(),
       Community.find().sort({ _id: -1 }).lean(),
-      Playoff.find().lean()
+      Playoff.find().lean(),
+      SchoolPoints.find().lean()
     ]);
-    res.json({ teams, scores, eventMeta, community, playoffs });
+    res.json({ teams, scores, eventMeta, community, playoffs, schoolPoints });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -225,15 +247,45 @@ app.delete('/api/teams/:id/players/:index', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: Live Scoreboard
+// Admin: Live Scoreboard (supports matchId to sync directly with Playoff match)
 app.put('/api/events/:id/score', requireAuth, async (req, res) => {
   try {
     await connectDB();
+    const { matchId, scoreA, scoreB, teamADetail, teamBDetail, status, note, winner, winnerTeamId } = req.body;
     const score = await Score.findOneAndUpdate(
       { eventId: req.params.id },
       { eventId: req.params.id, ...req.body },
       { upsert: true, new: true }
     );
+    if (matchId) {
+      const playoff = await Playoff.findOne({ eventId: req.params.id });
+      if (playoff) {
+        ['qf', 'sf', 'final'].forEach(stage => {
+          if (Array.isArray(playoff[stage])) {
+            playoff[stage] = playoff[stage].map(m => {
+              if (m && m.id === matchId) {
+                return {
+                  ...m,
+                  sc1: scoreA !== undefined ? scoreA : m.sc1,
+                  sc2: scoreB !== undefined ? scoreB : m.sc2,
+                  detail1: teamADetail !== undefined ? teamADetail : m.detail1,
+                  detail2: teamBDetail !== undefined ? teamBDetail : m.detail2,
+                  status: status || m.status,
+                  note: note !== undefined ? note : m.note,
+                  winner: winner !== undefined ? winner : m.winner,
+                  winnerTeamId: winnerTeamId !== undefined ? winnerTeamId : m.winnerTeamId
+                };
+              }
+              return m;
+            });
+          }
+        });
+        playoff.markModified('qf');
+        playoff.markModified('sf');
+        playoff.markModified('final');
+        await playoff.save();
+      }
+    }
     res.json(score);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -290,6 +342,62 @@ app.get('/api/instagram', async (req, res) => {
   }
 });
 
+// Admin: Profile Photos (6 Dignitaries + Chairperson + Member Secretary)
+app.put('/api/profile-photos/:key', requireAuth, async (req, res) => {
+  try {
+    await connectDB();
+    const doc = await ProfilePhoto.findOneAndUpdate(
+      { key: req.params.key },
+      { key: req.params.key, ...req.body },
+      { upsert: true, new: true }
+    );
+    res.json(doc);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: School Points Management (Inauguration & Event Points)
+app.put('/api/schools/:code/points', requireAuth, async (req, res) => {
+  try {
+    await connectDB();
+    const update = { schoolCode: req.params.code };
+    if (req.body.inaugurationMarks !== undefined) {
+      const inaug = Number(req.body.inaugurationMarks);
+      if (isNaN(inaug) || inaug < 0) return res.status(400).json({ error: 'Inauguration points must be non-negative' });
+      update.inaugurationMarks = inaug;
+    }
+    if (req.body.points !== undefined) {
+      const pts = Number(req.body.points);
+      if (isNaN(pts) || pts < 0) return res.status(400).json({ error: 'Event points must be non-negative' });
+      update.points = pts;
+    }
+    const doc = await SchoolPoints.findOneAndUpdate(
+      { schoolCode: req.params.code },
+      { $set: update },
+      { upsert: true, new: true }
+    );
+    res.json(doc);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Cloudinary Signed Upload Signature
+app.post('/api/cloudinary/signature', requireAuth, (req, res) => {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
+    return res.status(503).json({ error: 'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.' });
+  }
+  const timestamp = Math.round(Date.now() / 1000);
+  const folder = 'runbhoomi_community';
+  const toSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const signature = crypto.createHash('sha1').update(toSign).digest('hex');
+  res.json({ timestamp, signature, cloudName, apiKey, folder });
+});
+
 // Admin: Community Posts
 app.post('/api/community', requireAuth, async (req, res) => {
   try {
@@ -319,7 +427,22 @@ app.put('/api/community/:id', requireAuth, async (req, res) => {
 app.delete('/api/community/:id', requireAuth, async (req, res) => {
   try {
     await connectDB();
-    await Community.findOneAndDelete({ id: req.params.id });
+    const post = await Community.findOneAndDelete({ id: req.params.id });
+    if (post && post.cloudinaryPublicId && process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+      const timestamp = Math.round(Date.now() / 1000);
+      const toSign = `public_id=${post.cloudinaryPublicId}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`;
+      const signature = crypto.createHash('sha1').update(toSign).digest('hex');
+      const body = new URLSearchParams({
+        public_id: post.cloudinaryPublicId,
+        api_key: process.env.CLOUDINARY_API_KEY,
+        timestamp: String(timestamp),
+        signature
+      });
+      await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/image/destroy`, {
+        method: 'POST',
+        body
+      }).catch(() => {});
+    }
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });

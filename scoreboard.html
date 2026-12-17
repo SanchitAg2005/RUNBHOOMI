@@ -14,6 +14,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+    <link rel="icon" type="image/png" href="logo/favicon.png">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="scoreboard">
@@ -22,15 +23,13 @@
     <div class="school-spectrum-bar"></div>
     <div class="max-w-[1240px] mx-auto px-3.5 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
-      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md">
-          RB
-        </div>
+      <a href="https://www.arkajainuniversity.ac.in/" target="_blank" rel="noopener noreferrer" aria-label="ARKA JAIN University Official Website" class="flex items-center gap-2.5 text-left shrink-0">
+        <img src="logo/banner.png" alt="ARKA JAIN University" class="h-9 md:h-10 w-auto object-contain" />
         <div>
           <div class="font-display font-extrabold text-sm md:text-base text-slate-900 leading-none">RUNBHOOMI 2026-27</div>
           <div class="text-[11px] font-medium text-slate-500 mt-0.5">ARKA JAIN University</div>
         </div>
-      </button>
+      </a>
 
       <!-- Desktop Navigation -->
       <nav class="desktop-nav">
@@ -67,11 +66,16 @@
         </div>
         <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 neo-glass-elevated p-2 z-50 max-h-80 overflow-y-auto"></div>
       </div>
+
+
     </div>
   </header>
 
   <!-- Main Content -->
   <main id="main-content" class="app-container pt-5"></main>
+
+  <!-- Footer -->
+  <footer id="site-footer"></footer>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav">

@@ -5,7 +5,10 @@
     { "src": "*.html", "use": "@vercel/static" },
     { "src": "*.js", "use": "@vercel/static" },
     { "src": "*.css", "use": "@vercel/static" },
-    { "src": "*.docx", "use": "@vercel/static" }
+    { "src": "*.docx", "use": "@vercel/static" },
+    { "src": "logo/*", "use": "@vercel/static" },
+    { "src": "galarey/*", "use": "@vercel/static" },
+    { "src": "assets/**/*", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.js" },

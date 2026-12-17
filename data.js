@@ -17,6 +17,7 @@ window.RUNBHOOMI_SCHOOLS = [
     hex: '#ef4444',
     badgeClass: 'badge-soet',
     dotClass: 'dot-soet',
+    logo: 'logo/engit.png',
     inaugurationMarks: 0,
     points: 0
   },
@@ -28,6 +29,7 @@ window.RUNBHOOMI_SCHOOLS = [
     hex: '#10b981',
     badgeClass: 'badge-socm',
     dotClass: 'dot-socm',
+    logo: 'logo/image.png',
     inaugurationMarks: 0,
     points: 0
   },
@@ -39,6 +41,7 @@ window.RUNBHOOMI_SCHOOLS = [
     hex: '#475569',
     badgeClass: 'badge-sohl',
     dotClass: 'dot-sohl',
+    logo: 'logo/image.png',
     inaugurationMarks: 0,
     points: 0
   },
@@ -50,6 +53,7 @@ window.RUNBHOOMI_SCHOOLS = [
     hex: '#3b82f6',
     badgeClass: 'badge-sopn',
     dotClass: 'dot-sopn',
+    logo: 'logo/image.png',
     inaugurationMarks: 0,
     points: 0
   },
@@ -61,6 +65,7 @@ window.RUNBHOOMI_SCHOOLS = [
     hex: '#f59e0b',
     badgeClass: 'badge-fac',
     dotClass: 'dot-fac',
+    logo: 'logo/image.png',
     inaugurationMarks: 0,
     points: 0
   }
@@ -362,3 +367,53 @@ window.RUNBHOOMI_EVENTS = [
 
 window.RUNBHOOMI_TEAMS = [];
 window.RUNBHOOMI_COMMUNITY = [];
+
+window.RUNBHOOMI_LEADERSHIP = [
+  { name: 'Dr. Roychand Chenraj', role: 'Chancellor', photo: 'assets/profiles/roychand-chenraj.jpg' },
+  { name: 'Dr. Amit Kumar Shrivastav', role: 'Registrar, AJU', photo: 'assets/profiles/amit-kumar-shrivastav.jpg' },
+  { name: 'Prof. (Dr.) Easwaran Iyer', role: 'Vice-Chancellor', photo: 'assets/profiles/easwaran-iyer.jpg' },
+  { name: 'Prof. (Dr.) Angad Tiwary', role: 'Pro Vice Chancellor', photo: 'assets/profiles/angad-tiwary.jpg' },
+  { name: 'Mrs. Richa Garg', role: 'Chief Finance & Account Officer', photo: 'assets/profiles/richa-garg.jpg' },
+  { name: 'Dr. Arvind Kumar Pandey', role: 'IQAC Director', photo: 'assets/profiles/arvind-kumar-pandey.jpg' }
+];
+
+window.RUNBHOOMI_COMMITTEE = {
+  chairperson: 'Dr. Rupa Sarkar',
+  chairpersonPhoto: 'assets/profiles/rupa-sarkar.jpg',
+  memberSecretary: 'Dr. Shweta Shrivastav',
+  memberSecretaryPhoto: 'assets/profiles/shweta-shrivastav.jpg',
+  members: [
+    'Mr. Vishal Kumar',
+    'Mr. Ashok Kumar Sharma',
+    'Dr. Sweta Kumari Barnwal',
+    'Dr. Santosh Kumar Singh',
+    'Dr. Chandraprabha Sahu',
+    'Mr. Sumanta Sen',
+    'Mr. Rohit Paul Lakra',
+    'Mr. Amardeeep Samad',
+    'Dr. Atul Pathak',
+    'Dr. Nishant Singh',
+    'Dr. Debanjan Ghosh',
+    'Mr. Aamir Shafi',
+    'Mr. Aasish Kumar Singh'
+  ]
+};
+
+window.RUNBHOOMI_GALLERY = [
+  { src: 'galarey/1.png', alt: 'RUNBHOOMI Highlight 1' },
+  { src: 'galarey/2.png', alt: 'RUNBHOOMI Highlight 2' },
+  { src: 'galarey/3.png', alt: 'RUNBHOOMI Highlight 3' },
+  { src: 'galarey/4.png', alt: 'RUNBHOOMI Highlight 4' },
+  { src: 'galarey/5.png', alt: 'RUNBHOOMI Highlight 5' },
+  { src: 'galarey/6.png', alt: 'RUNBHOOMI Highlight 6' },
+  { src: 'galarey/7.png', alt: 'RUNBHOOMI Highlight 7' },
+  { src: 'galarey/8.png', alt: 'RUNBHOOMI Highlight 8' }
+];
+
+window.RUNBHOOMI_HERO_COLLAGE = 'galarey/campus.png';
+
+window.RUNBHOOMI_DEVELOPER = {
+  name: 'Sanchit Agarwal',
+  portfolioUrl: 'https://www.sanchitagarwal.tech',
+  linkedinUrl: 'https://www.linkedin.com/in/YOUR_LINKEDIN_USERNAME'
+};

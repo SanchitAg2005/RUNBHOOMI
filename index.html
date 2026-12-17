@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,27 +11,29 @@
   <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+    <link rel="icon" type="image/png" href="logo/favicon.png">
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body data-page="home">
   <!-- Sticky Top Header -->
   <header class="top-header">
     <div class="school-spectrum-bar"></div>
     <div class="max-w-[1240px] mx-auto px-3.5 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
-      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md">
-          RB
-        </div>
+      <a href="https://www.arkajainuniversity.ac.in/" target="_blank" rel="noopener noreferrer" aria-label="ARKA JAIN University Official Website" class="flex items-center gap-2.5 text-left shrink-0">
+        <img src="logo/banner.png" alt="ARKA JAIN University" class="h-9 md:h-10 w-auto object-contain" />
         <div>
-          <div class="font-display font-extrabold text-sm md:text-base text-slate-900 leading-none">RUNBHOOMI 2026-27</div>
-          <div class="text-[11px] font-medium text-slate-500 mt-0.5">ARKA JAIN University</div>
+          <div class="font-display font-extrabold text-sm md:text-base text-slate-900 leading-none">RUNBHOOMI 2026-27
+          </div>
         </div>
-      </button>
+      </a>
 
       <!-- Desktop Navigation -->
       <nav class="desktop-nav">
@@ -54,24 +57,15 @@
         </a>
       </nav>
 
-      <!-- Fuzzy Search Bar -->
-      <div class="relative w-full md:w-72">
-        <div class="neo-well flex items-center gap-2 px-3 py-2">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
-          <input
-            type="search"
-            aria-label="Search"
-            oninput="handleSearchInput(this.value)"
-            class="w-full bg-transparent text-xs md:text-sm text-slate-800 outline-none"
-          />
-        </div>
-        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 neo-glass-elevated p-2 z-50 max-h-80 overflow-y-auto"></div>
-      </div>
+
     </div>
   </header>
 
   <!-- Main Content -->
   <main id="main-content" class="app-container pt-5"></main>
+
+  <!-- Footer -->
+  <footer id="site-footer"></footer>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav">
@@ -102,9 +96,12 @@
   </nav>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200"></div>
+  <div id="toast"
+    class="fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200">
+  </div>
 
   <script src="data.js"></script>
   <script src="client.js"></script>
 </body>
+
 </html>

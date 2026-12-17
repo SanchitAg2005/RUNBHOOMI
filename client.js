@@ -220,7 +220,7 @@
     const liveEvents = state.events.filter(e => e.status === 'LIVE');
     return `
       <!-- Hero Section -->
-      <section class="neo-glass-elevated p-5 md:p-8 mb-6 relative overflow-hidden">
+      <section class="neo-glass-elevated hero-collage p-5 md:p-8 mb-6" style="--hero-collage: url('${window.RUNBHOOMI_HERO_COLLAGE || ''}');">
         <div class="school-spectrum-bar absolute top-0 left-0 right-0"></div>
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 pt-2">
           <div class="max-w-2xl">
@@ -275,24 +275,104 @@
         </div>
       </section>
 
-      <!-- Official School Dress Codes -->
+      <!-- Participating Schools / Department Logos -->
       <section class="mb-6">
         <div class="flex items-center justify-between mb-3 px-1">
-          <h2 class="text-lg md:text-xl font-bold text-slate-900">Official School Codes & Colors</h2>
+          <h2 class="text-lg md:text-xl font-bold text-slate-900">Participating Schools &amp; Departments</h2>
           <a href="leaderboard.html" class="text-xs font-bold text-blue-600 hover:underline">View Standings →</a>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          ${state.schools.map(s => `
-            <div class="neo-glass p-4 flex items-center gap-3 relative overflow-hidden">
-              <div class="w-1.5 self-stretch rounded-full" style="background:${s.hex}"></div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-full ${s.badgeClass}">${s.code}</span>
-                  <span class="text-[11px] font-semibold text-slate-500">${s.colorName}</span>
+        <div class="flex flex-wrap items-start justify-center lg:justify-between gap-6 py-2">
+          ${state.schools.map(s => {
+            const ringColor = s.code === 'SOHL' ? '#cbd5e1' : s.hex;
+            return `
+              <div class="flex flex-col items-center text-center w-36 sm:w-40">
+                <div class="school-circle" style="border: 3px solid ${ringColor}; box-shadow: 0 0 0 4px ${ringColor}22, var(--shadow-neo-sm);">
+                  <img src="${s.logo || 'logo/image.png'}" alt="${s.name}" class="max-h-full max-w-full w-auto object-contain" loading="lazy" />
                 </div>
-                <div class="text-sm font-bold text-slate-800 mt-1.5 truncate" title="${s.name}">${s.shortName}</div>
-                <div class="text-xs text-slate-500 mt-0.5 font-mono">${s.points + s.inaugurationMarks} Total Pts</div>
+                <div class="text-xs font-bold text-slate-800 mt-2.5 leading-snug" title="${s.name}">${s.shortName}</div>
               </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- University Leadership -->
+      <section class="mb-6">
+        <div class="mb-3 px-1">
+          <h2 class="text-lg md:text-xl font-bold text-slate-900">University Leadership</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${(window.RUNBHOOMI_LEADERSHIP || []).map(d => `
+            <div class="neo-glass p-4 flex items-center gap-4">
+              <div class="profile-avatar">
+                <img src="${d.photo}" alt="${d.name}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-lg text-slate-500\\'>${d.name.split(' ').slice(-2).map(w => w[0]).join('')}</span>'" />
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-900">${d.name}</div>
+                <div class="text-xs font-semibold text-blue-700 mt-0.5">${d.role}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Committee Members -->
+      <section class="mb-6">
+        <div class="mb-3 px-1">
+          <h2 class="text-lg md:text-xl font-bold text-slate-900">Organizing Committee</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          ${(() => {
+            const comm = window.RUNBHOOMI_COMMITTEE || {};
+            return `
+              <div class="neo-glass-elevated p-4 flex items-center gap-4">
+                <div class="profile-avatar">
+                  <img src="${comm.chairpersonPhoto}" alt="${comm.chairperson || 'Chairperson'}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-lg text-slate-500\\'>RS</span>'" />
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Chairperson</div>
+                  <div class="text-base font-extrabold text-slate-900 mt-0.5">${comm.chairperson || ''}</div>
+                </div>
+              </div>
+              <div class="neo-glass-elevated p-4 flex items-center gap-4">
+                <div class="profile-avatar">
+                  <img src="${comm.memberSecretaryPhoto}" alt="${comm.memberSecretary || 'Member Secretary'}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-lg text-slate-500\\'>SS</span>'" />
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Member Secretary</div>
+                  <div class="text-base font-extrabold text-slate-900 mt-0.5">${comm.memberSecretary || ''}</div>
+                </div>
+              </div>
+            `;
+          })()}
+        </div>
+        <div class="neo-glass p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Members</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            ${((window.RUNBHOOMI_COMMITTEE && window.RUNBHOOMI_COMMITTEE.members) || []).map(m => `
+              <div class="neo-well px-3 py-2 text-xs font-semibold text-slate-800">${m}</div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Glimpses of RUNBHOOMI (Horizontal Swipeable Carousel) -->
+      <section class="mb-6">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-lg md:text-xl font-bold text-slate-900">Glimpses of RUNBHOOMI</h2>
+          <div class="hidden sm:flex items-center gap-2">
+            <button type="button" onclick="scrollGallery(-1)" aria-label="Previous photo" class="neo-btn px-2.5 py-1.5 min-h-0">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="scrollGallery(1)" aria-label="Next photo" class="neo-btn px-2.5 py-1.5 min-h-0">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="glimpses-track" class="gallery-track">
+          ${(window.RUNBHOOMI_GALLERY || []).map(img => `
+            <div class="gallery-slide">
+              <img src="${img.src}" alt="${img.alt}" loading="lazy" />
             </div>
           `).join('')}
         </div>
@@ -512,19 +592,101 @@
   }
 
   function renderScoreboard() {
-    const filtered = filterEvents(searchQuery, 'ALL').filter(ev => ev.status !== 'UPCOMING');
+    const statusRank = { LIVE: 0, SCHEDULED: 1, UPCOMING: 1, COMPLETED: 2 };
+    const stageMap = [
+      { key: 'qf', label: 'Quarter-Final' },
+      { key: 'sf', label: 'Semi-Final' },
+      { key: 'final', label: 'Final' }
+    ];
+    const playoffMatches = [];
+    state.events.forEach(ev => {
+      stageMap.forEach(st => {
+        (ev.bracket[st.key] || []).forEach(m => {
+          const t1 = m && (m.t1 || m.team1);
+          const t2 = m && (m.t2 || m.team2);
+          if (t1 && t2) {
+            playoffMatches.push({
+              ev,
+              stage: st.label,
+              m,
+              t1,
+              s1: m.s1 || m.school1 || 'SOHL',
+              sc1: m.sc1 || m.score1 || '0',
+              t2,
+              s2: m.s2 || m.school2 || 'SOHL',
+              sc2: m.sc2 || m.score2 || '0',
+              status: m.status || 'SCHEDULED',
+              note: m.note || ''
+            });
+          }
+        });
+      });
+    });
+
+    const filtered = playoffMatches
+      .map(item => ({
+        item,
+        score: fuzzyScore(searchQuery, `${item.ev.name} ${item.stage} ${item.t1} ${item.s1} ${item.t2} ${item.s2}`)
+      }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => {
+        const rA = statusRank[a.item.status] ?? 1;
+        const rB = statusRank[b.item.status] ?? 1;
+        if (rA !== rB) return rA - rB;
+        return b.score - a.score;
+      })
+      .map(x => x.item);
+
     return `
       <div class="mb-5">
         <h1 class="text-2xl font-extrabold text-slate-900">Live Scoreboard</h1>
-        <p class="text-xs md:text-sm text-slate-500">Ongoing & completed match scores</p>
+        <p class="text-xs md:text-sm text-slate-500">Scheduled, live &amp; completed playoff matches</p>
       </div>
       ${filtered.length === 0 ? `
         <div class="neo-glass p-8 text-center text-sm text-slate-500">
-          No live or completed matches yet.
+          No scheduled playoff matches found.
         </div>
       ` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${filtered.map(ev => renderScoreCard(ev)).join('')}
+          ${filtered.map(item => {
+            const sA = getSchool(item.s1);
+            const sB = getSchool(item.s2);
+            return `
+              <div class="neo-glass p-4 md:p-5 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">${item.ev.name}</div>
+                    <div class="text-xs font-medium text-slate-600 mt-0.5">${item.stage} • ${item.m.id || ''}</div>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${item.status === 'LIVE' ? 'bg-red-100 text-red-700' : item.status === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                    ${item.status}
+                  </span>
+                </div>
+                <div class="neo-well p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0 ${sA.dotClass}"></span>
+                      <span class="font-bold text-sm text-slate-800 truncate">${item.t1}</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${sA.badgeClass}">${sA.code}</span>
+                    </div>
+                    <span class="font-mono text-lg font-bold text-slate-900">${item.sc1}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0 ${sB.dotClass}"></span>
+                      <span class="font-bold text-sm text-slate-800 truncate">${item.t2}</span>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${sB.badgeClass}">${sB.code}</span>
+                    </div>
+                    <span class="font-mono text-lg font-bold text-slate-900">${item.sc2}</span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <span class="text-xs text-slate-500 truncate">${item.note}</span>
+                  <a href="event.html?id=${item.ev.id}" class="text-xs font-bold text-blue-600 hover:underline shrink-0">Playoff &amp; Rules →</a>
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
       `}
     `;
@@ -1041,7 +1203,7 @@
 
   async function syncFromServer() {
     try {
-      const res = await fetch('/api/state');
+      const res = await fetch('/api/state', { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       if (data.teams) state.teams = data.teams;
@@ -1054,10 +1216,19 @@
           ev.liveMatch.teamA.name = sc.teamAName || ev.liveMatch.teamA.name;
           ev.liveMatch.teamA.school = sc.teamASchool || ev.liveMatch.teamA.school;
           ev.liveMatch.teamA.score = sc.scoreA ?? ev.liveMatch.teamA.score;
+          ev.liveMatch.teamA.detail = sc.teamADetail ?? ev.liveMatch.teamA.detail;
           ev.liveMatch.teamB.name = sc.teamBName || ev.liveMatch.teamB.name;
           ev.liveMatch.teamB.school = sc.teamBSchool || ev.liveMatch.teamB.school;
           ev.liveMatch.teamB.score = sc.scoreB ?? ev.liveMatch.teamB.score;
+          ev.liveMatch.teamB.detail = sc.teamBDetail ?? ev.liveMatch.teamB.detail;
           ev.liveMatch.note = sc.note || ev.liveMatch.note;
+        }
+      });
+      (data.schoolPoints || []).forEach(sp => {
+        const s = state.schools.find(x => x.code === sp.schoolCode);
+        if (s) {
+          if (sp.inaugurationMarks !== undefined) s.inaugurationMarks = Number(sp.inaugurationMarks) || 0;
+          if (sp.points !== undefined) s.points = Number(sp.points) || 0;
         }
       });
       (data.eventMeta || []).forEach(m => {
@@ -1088,12 +1259,55 @@
     }
   }
 
+  window.scrollGallery = function (direction) {
+    const track = document.getElementById('glimpses-track');
+    if (!track) return;
+    const step = Math.round(track.clientWidth * 0.7);
+    track.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  function renderFooter() {
+    const footer = document.getElementById('site-footer');
+    if (!footer) return;
+    const dev = window.RUNBHOOMI_DEVELOPER || {
+      name: 'Sanchit Agarwal',
+      portfolioUrl: 'https://www.sanchitagarwal.tech',
+      linkedinUrl: 'https://www.linkedin.com/in/YOUR_LINKEDIN_USERNAME'
+    };
+    footer.className = 'max-w-[1240px] mx-auto px-3.5 md:px-6 pb-24 md:pb-8';
+    footer.innerHTML = `
+      <div class="neo-glass p-5 md:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+        <div>
+          <div class="font-display font-extrabold text-sm text-slate-900">RUNBHOOMI 2026–27</div>
+          <div class="text-xs text-slate-500 mt-0.5">ARKA JAIN University • Annual Sports Meet</div>
+          <div class="text-[11px] text-slate-400 mt-1">&copy; 2026–27 ARKA JAIN University. All rights reserved.</div>
+        </div>
+        <div class="flex flex-col sm:items-end gap-1.5">
+          <div class="text-xs text-slate-600">
+            Designed &amp; Developed by
+            <a href="${dev.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-slate-900 hover:text-blue-600 underline decoration-slate-300 underline-offset-2">${dev.name}</a>
+          </div>
+          <div class="flex items-center justify-center sm:justify-end gap-2">
+            <a href="${dev.linkedinUrl}" target="_blank" rel="noopener noreferrer" class="neo-btn px-3 py-1.5 min-h-0 text-xs">
+              <i data-lucide="linkedin" class="w-3.5 h-3.5 text-blue-700"></i> LinkedIn
+            </a>
+            <a href="${dev.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="neo-btn px-3 py-1.5 min-h-0 text-xs">
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-700"></i> Portfolio
+            </a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const page = document.body.getAttribute('data-page');
     if (page) currentTab = page;
     const params = new URLSearchParams(window.location.search);
     if (params.get('id')) selectedEventId = params.get('id');
     render();
+    renderFooter();
+    if (window.lucide) window.lucide.createIcons();
     syncFromServer();
     if (currentTab === 'scoreboard') {
       setInterval(syncFromServer, 10000);
