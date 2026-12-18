@@ -384,18 +384,19 @@ window.RUNBHOOMI_COMMITTEE = {
   memberSecretaryPhoto: 'assets/profiles/shweta-shrivastav.jpg',
   members: [
     { name: 'Mr. Vishal Kumar', photo: 'assets/profiles/vishal-kumar.jpg' },
-    { name: 'Dr. Debanjan Ghosh', photo: 'assets/profiles/debanjan-ghosh.jpg' },
-    { name: 'Mr. Ashok Kumar Sharma', photo: 'assets/profiles/ashok-kumar-sharma.jpg' },
     { name: 'Mr. Aasish Kumar Singh', photo: 'assets/profiles/aasish-kumar-singh.jpg' },
-    { name: 'Dr. Sweta Kumari Barnwal', photo: 'assets/profiles/sweta-kumari-barnwal.jpg' },
+    { name: 'Mr. Ashok Kumar Sharma', photo: 'assets/profiles/ashok-kumar-sharma.jpg' },
     { name: 'Dr. Santosh Kumar Singh', photo: 'assets/profiles/santosh-kumar-singh.jpg' },
     { name: 'Dr. Chandraprabha Sahu', photo: 'assets/profiles/chandraprabha-sahu.jpg' },
     { name: 'Mr. Sumanta Sen', photo: 'assets/profiles/sumanta-sen.jpg' },
     { name: 'Mr. Rohit Paul Lakra', photo: 'assets/profiles/rohit-paul-lakra.jpg' },
     { name: 'Mr. Amardeeep Samad', photo: 'assets/profiles/amardeeep-samad.jpg' },
+    { name: 'Mr. Aamir Shafi', photo: 'assets/profiles/aamir-shafi.jpg' },
+    { name: 'Dr. Debanjan Ghosh', photo: 'assets/profiles/debanjan-ghosh.jpg' },
+    { name: 'Dr. Sweta Kumari Barnwal', photo: 'assets/profiles/sweta-kumari-barnwal.jpg' },
     { name: 'Dr. Atul Pathak', photo: 'assets/profiles/atul-pathak.jpg' },
-    { name: 'Dr. Nishant Singh', photo: 'assets/profiles/nishant-singh.jpg' },
-    { name: 'Mr. Aamir Shafi', photo: 'assets/profiles/aamir-shafi.jpg' }
+    { name: 'Dr. Nishant Singh', photo: 'assets/profiles/nishant-singh.jpg' }
+    
 
   ]
 };
