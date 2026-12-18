@@ -348,10 +348,20 @@
         </div>
         <div class="neo-glass p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Members</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            ${((window.RUNBHOOMI_COMMITTEE && window.RUNBHOOMI_COMMITTEE.members) || []).map(m => `
-              <div class="neo-well px-3 py-2 text-xs font-semibold text-slate-800">${m}</div>
-            `).join('')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${((window.RUNBHOOMI_COMMITTEE && window.RUNBHOOMI_COMMITTEE.members) || []).map(m => {
+              const name = typeof m === 'string' ? m : m.name;
+              const photo = typeof m === 'string' ? '' : m.photo;
+              const initials = name.split(' ').slice(-2).map(w => w[0]).join('');
+              return `
+                <div class="neo-well p-3 flex items-center gap-3">
+                  <div class="profile-avatar" style="width: 56px; height: 56px;">
+                    ${photo ? `<img src="${photo}" alt="${name}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-sm text-slate-500\\'>${initials}</span>'" />` : `<span class="font-display font-extrabold text-sm text-slate-500">${initials}</span>`}
+                  </div>
+                  <div class="text-xs font-bold text-slate-800 leading-snug">${name}</div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
       </section>
