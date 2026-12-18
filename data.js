@@ -370,7 +370,7 @@ window.RUNBHOOMI_COMMUNITY = [];
 
 window.RUNBHOOMI_LEADERSHIP = [
   { name: 'Dr. Roychand Chenraj', role: 'Chancellor', photo: 'assets/profiles/roychand-chenraj.jpg' },
-  { name: 'Dr. Amit Kumar Shrivastav', role: 'Registrar, AJU', photo: 'assets/profiles/amit-kumar-shrivastav.jpg' },
+  { name: 'Dr. Amit Kumar Shrivastav', role: 'Director cum Registrar, AJU', photo: 'assets/profiles/amit-kumar-shrivastav.jpg' },
   { name: 'Prof. (Dr.) Easwaran Iyer', role: 'Vice-Chancellor', photo: 'assets/profiles/easwaran-iyer.jpg' },
   { name: 'Prof. (Dr.) Angad Tiwary', role: 'Pro Vice Chancellor', photo: 'assets/profiles/angad-tiwary.jpg' },
   { name: 'Mrs. Richa Garg', role: 'Chief Finance & Account Officer', photo: 'assets/profiles/richa-garg.jpg' },
