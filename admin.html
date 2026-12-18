@@ -276,6 +276,14 @@
           });
           await syncFromDB();
           render();
+          const teamSelect = document.getElementById('adm-team-select');
+          if (teamSelect) teamSelect.value = teamId;
+          const nameInput = document.getElementById('adm-player-name');
+          const enrollInput = document.getElementById('adm-player-enroll');
+          const deptInput = document.getElementById('adm-player-dept');
+          if (nameInput) { nameInput.value = ''; nameInput.focus(); }
+          if (enrollInput) enrollInput.value = '';
+          if (deptInput) deptInput.value = '';
           showToast(`Added ${name}`);
         } catch (err) {
           showToast(err.message);
