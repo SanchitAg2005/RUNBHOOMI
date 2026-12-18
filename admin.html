@@ -13,7 +13,6 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
     rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="icon" type="image/png" href="logo/favicon.png">
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -192,36 +191,36 @@
         }
       };
 
-        // 1. Register Team
-        window.adminCreateTeam = async function (e) {
-          e.preventDefault();
-          const school = document.getElementById('adm-new-team-school').value;
-          const teamName = document.getElementById('adm-new-team-name').value.trim();
-          const eventId = document.getElementById('adm-new-team-event').value;
-          const captain = document.getElementById('adm-new-team-captain').value.trim();
-          const captainEnroll = document.getElementById('adm-new-team-captain-enroll').value.trim();
-          const captainDept = document.getElementById('adm-new-team-captain-dept').value.trim();
-          const contact = document.getElementById('adm-new-team-contact').value.trim();
-          if (!teamName || !captain || !captainEnroll || !captainDept) return;
+      // 1. Register Team
+      window.adminCreateTeam = async function (e) {
+        e.preventDefault();
+        const school = document.getElementById('adm-new-team-school').value;
+        const teamName = document.getElementById('adm-new-team-name').value.trim();
+        const eventId = document.getElementById('adm-new-team-event').value;
+        const captain = document.getElementById('adm-new-team-captain').value.trim();
+        const captainEnroll = document.getElementById('adm-new-team-captain-enroll').value.trim();
+        const captainDept = document.getElementById('adm-new-team-captain-dept').value.trim();
+        const contact = document.getElementById('adm-new-team-contact').value.trim();
+        if (!teamName || !captain || !captainEnroll || !captainDept) return;
 
-          const newTeam = {
-            id: `team-${Date.now()}`,
-            school,
-            teamName,
-            eventId,
-            captain,
-            contact,
-            players: [{ name: captain, enrollment: captainEnroll, dept: captainDept }]
-          };
-          try {
-            await apiFetch('/api/teams', { method: 'POST', body: JSON.stringify(newTeam) });
-            state.teams.push(newTeam);
-            render();
-            showToast(`Registered team ${teamName}`);
-          } catch (err) {
-            showToast(err.message);
-          }
+        const newTeam = {
+          id: `team-${Date.now()}`,
+          school,
+          teamName,
+          eventId,
+          captain,
+          contact,
+          players: [{ name: captain, enrollment: captainEnroll, dept: captainDept }]
         };
+        try {
+          await apiFetch('/api/teams', { method: 'POST', body: JSON.stringify(newTeam) });
+          state.teams.push(newTeam);
+          render();
+          showToast(`Registered team ${teamName}`);
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
 
       window.adminEditTeam = async function (teamId) {
         const team = state.teams.find(t => t.id === teamId);
@@ -254,6 +253,30 @@
           state.teams = state.teams.filter(t => t.id !== teamId);
           render();
           showToast('Team deleted');
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+
+      window.adminAddPlayer = async function (e) {
+        e.preventDefault();
+        const teamId = document.getElementById('adm-team-select')?.value;
+        const name = document.getElementById('adm-player-name')?.value.trim();
+        const enrollment = document.getElementById('adm-player-enroll')?.value.trim();
+        const dept = document.getElementById('adm-player-dept')?.value.trim();
+        if (!teamId || !name || !enrollment) {
+          showToast('Please select a team and enter student name and enrollment number');
+          return;
+        }
+        const player = { name, enrollment, dept: dept || 'General' };
+        try {
+          await apiFetch(`/api/teams/${teamId}/players`, {
+            method: 'POST',
+            body: JSON.stringify(player)
+          });
+          await syncFromDB();
+          render();
+          showToast(`Added ${name}`);
         } catch (err) {
           showToast(err.message);
         }
@@ -710,7 +733,7 @@
       // 6. Profile Photos (6 Dignitaries + Chairperson + Member Secretary)
       const PROFILE_SLOTS = [
         { key: 'dignitary-1', name: 'Dr. Roychand Chenraj', role: 'Chancellor' },
-        { key: 'dignitary-2', name: 'Dr. Amit Kumar Shrivastav', role: 'Director cum Registrar, AJU' },
+        { key: 'dignitary-2', name: 'Dr. Amit Kumar Shrivastav', role: 'Registrar, AJU' },
         { key: 'dignitary-3', name: 'Prof. (Dr.) Easwaran Iyer', role: 'Vice-Chancellor' },
         { key: 'dignitary-4', name: 'Prof. (Dr.) Angad Tiwary', role: 'Pro Vice Chancellor' },
         { key: 'dignitary-5', name: 'Mrs. Richa Garg', role: 'Chief Finance & Account Officer' },
