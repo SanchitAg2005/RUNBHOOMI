@@ -82,7 +82,7 @@ window.RUNBHOOMI_EVENTS = [
     venue: 'Main Cricket Ground',
     status: 'UPCOMING',
     coordinators: { male: 'To be announced', female: 'To be announced' },
-    about: 'ICC T20 guidelines with Tennis Ball. 11 active + 4 reserve players. Max 3 teams per School. Impact Player allowed; Super Over on tie.',
+    about: 'ICC T20 guidelines with Tennis Ball. 11 active + 4 reserve players. Max 3 teams per School. Super Over on tie.',
     rules: [
       'All rules as per ICC T20 guidelines; matches played with TENNIS BALL.',
       '8 overs per innings in League/Knockout & Semi-Finals; 10 overs in Final.',
