@@ -269,7 +269,7 @@
           <ul class="space-y-2 text-sm text-slate-600 list-disc pl-4">
             <li>Student ID Card is mandatory for every participant.</li>
             <li><strong>10-min grace period:</strong> First 5 min (-2 pts), next 5 min (-5 pts), then walkover.</li>
-            <li>One boy can play max <strong>1 Team Event</strong>; girls can play max <strong>2 Team Events</strong> (Tug of War excluded).</li>
+            <li>One boy can play max <strong>1 Team Event</strong>; girls can play max <strong>3 Team Events</strong> (Tug of War excluded).</li>
             <li>Referees' & Umpires' decisions are final and binding.</li>
           </ul>
         </div>
