@@ -283,8 +283,8 @@
         </div>
         <div class="flex flex-wrap items-start justify-center lg:justify-between gap-6 py-2">
           ${state.schools.map(s => {
-            const ringColor = s.code === 'SOHL' ? '#cbd5e1' : s.hex;
-            return `
+      const ringColor = s.code === 'SOHL' ? '#cbd5e1' : s.hex;
+      return `
               <div class="flex flex-col items-center text-center w-36 sm:w-40">
                 <div class="school-circle" style="border: 3px solid ${ringColor}; box-shadow: 0 0 0 4px ${ringColor}22, var(--shadow-neo-sm);">
                   <img src="${s.logo || 'logo/image.png'}" alt="${s.name}" class="max-h-full max-w-full w-auto object-contain" loading="lazy" />
@@ -292,7 +292,7 @@
                 <div class="text-xs font-bold text-slate-800 mt-2.5 leading-snug" title="${s.name}">${s.shortName}</div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       </section>
 
@@ -323,8 +323,8 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           ${(() => {
-            const comm = window.RUNBHOOMI_COMMITTEE || {};
-            return `
+        const comm = window.RUNBHOOMI_COMMITTEE || {};
+        return `
               <div class="neo-glass-elevated p-4 flex items-center gap-4">
                 <div class="profile-avatar">
                   <img src="${comm.chairpersonPhoto}" alt="${comm.chairperson || 'Chairperson'}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-lg text-slate-500\\'>RS</span>'" />
@@ -344,16 +344,16 @@
                 </div>
               </div>
             `;
-          })()}
+      })()}
         </div>
         <div class="neo-glass p-4">
           <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Members</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${((window.RUNBHOOMI_COMMITTEE && window.RUNBHOOMI_COMMITTEE.members) || []).map(m => {
-              const name = typeof m === 'string' ? m : m.name;
-              const photo = typeof m === 'string' ? '' : m.photo;
-              const initials = name.split(' ').slice(-2).map(w => w[0]).join('');
-              return `
+        const name = typeof m === 'string' ? m : m.name;
+        const photo = typeof m === 'string' ? '' : m.photo;
+        const initials = name.split(' ').slice(-2).map(w => w[0]).join('');
+        return `
                 <div class="neo-well p-3 flex items-center gap-3">
                   <div class="profile-avatar" style="width: 56px; height: 56px;">
                     ${photo ? `<img src="${photo}" alt="${name}" loading="lazy" onerror="this.outerHTML='<span class=\\'font-display font-extrabold text-sm text-slate-500\\'>${initials}</span>'" />` : `<span class="font-display font-extrabold text-sm text-slate-500">${initials}</span>`}
@@ -361,7 +361,7 @@
                   <div class="text-xs font-bold text-slate-800 leading-snug">${name}</div>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
       </section>
@@ -484,8 +484,8 @@
                   <div class="font-bold text-slate-700 flex items-center gap-1.5">
                     <i data-lucide="users" class="w-3.5 h-3.5 text-slate-500"></i> Faculty Coordinators
                   </div>
-                  <div class="text-slate-600">Male: ${ev.coordinators.male}${ev.coordinators.maleContact ? ` • <span class="font-mono text-slate-500">${ev.coordinators.maleContact}</span>` : ''}</div>
-                  <div class="text-slate-600">Female: ${ev.coordinators.female}${ev.coordinators.femaleContact ? ` • <span class="font-mono text-slate-500">${ev.coordinators.femaleContact}</span>` : ''}</div>
+                  <div class="text-slate-600">University Sports Council Member: ${ev.coordinators.male}${ev.coordinators.maleContact ? ` • <span class="font-mono text-slate-500">${ev.coordinators.maleContact}</span>` : ''}</div>
+                  <div class="text-slate-600">University Coordinator: ${ev.coordinators.female}${ev.coordinators.femaleContact ? ` • <span class="font-mono text-slate-500">${ev.coordinators.femaleContact}</span>` : ''}</div>
                   <div class="text-slate-500 pt-0.5"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i>${ev.venue}</div>
                 </div>
               </div>
@@ -586,12 +586,12 @@
           <h3 class="text-base font-bold text-slate-900 mb-3">Faculty Coordinators</h3>
           <div class="space-y-3 text-sm">
             <div class="neo-well p-3">
-              <div class="text-xs font-bold text-slate-400 uppercase">Male Coordinator</div>
+              <div class="text-xs font-bold text-slate-400 uppercase">University Sports Council Member</div>
               <div class="font-semibold text-slate-800 mt-0.5">${ev.coordinators.male}</div>
               ${ev.coordinators.maleContact ? `<div class="text-xs font-mono text-slate-500 mt-0.5">${ev.coordinators.maleContact}</div>` : ''}
             </div>
             <div class="neo-well p-3">
-              <div class="text-xs font-bold text-slate-400 uppercase">Female Coordinator</div>
+              <div class="text-xs font-bold text-slate-400 uppercase">University Coordinator</div>
               <div class="font-semibold text-slate-800 mt-0.5">${ev.coordinators.female}</div>
               ${ev.coordinators.femaleContact ? `<div class="text-xs font-mono text-slate-500 mt-0.5">${ev.coordinators.femaleContact}</div>` : ''}
             </div>
@@ -659,9 +659,9 @@
       ` : `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${filtered.map(item => {
-            const sA = getSchool(item.s1);
-            const sB = getSchool(item.s2);
-            return `
+      const sA = getSchool(item.s1);
+      const sB = getSchool(item.s2);
+      return `
               <div class="neo-glass p-4 md:p-5 flex flex-col justify-between gap-3">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -696,7 +696,7 @@
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
       `}
     `;
@@ -714,9 +714,9 @@
 
       <div class="space-y-3">
         ${sorted.map((s, idx) => {
-          const total = s.points + s.inaugurationMarks;
-          const pct = Math.round((total / maxPts) * 100);
-          return `
+      const total = s.points + s.inaugurationMarks;
+      const pct = Math.round((total / maxPts) * 100);
+      return `
             <div class="neo-glass p-4 md:p-5">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -743,7 +743,7 @@
               </div>
             </div>
           `;
-        }).join('')}
+    }).join('')}
       </div>
     `;
   }
@@ -837,8 +837,8 @@
         ${state.community.length > 0 ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             ${state.community.map(post => {
-              const sc = getSchool(post.school || 'SOHL');
-              return `
+      const sc = getSchool(post.school || 'SOHL');
+      return `
                 <article class="neo-glass overflow-hidden flex flex-col">
                   <div class="aspect-video bg-slate-200/60 overflow-hidden">
                     <img src="${post.imageUrl}" alt="${post.caption}" class="w-full h-full object-cover" loading="lazy" />
@@ -852,7 +852,7 @@
                   </div>
                 </article>
               `;
-            }).join('')}
+    }).join('')}
           </div>
         ` : ''}
 
@@ -1260,6 +1260,21 @@
             if (p.qf) ev.bracket.qf = p.qf;
             if (p.sf) ev.bracket.sf = p.sf;
             if (p.final) ev.bracket.final = p.final;
+          }
+          // Derive overall event status from all playoff matches
+          const allMatches = [
+            ...(ev.bracket.qf || []),
+            ...(ev.bracket.sf || []),
+            ...(ev.bracket.final || [])
+          ].filter(m => m && (m.t1 || m.team1) && (m.t2 || m.team2));
+          if (allMatches.length > 0) {
+            if (allMatches.some(m => m.status === 'LIVE')) {
+              ev.status = 'LIVE';
+            } else if (allMatches.every(m => m.status === 'COMPLETED')) {
+              ev.status = 'COMPLETED';
+            } else {
+              ev.status = 'UPCOMING';
+            }
           }
         }
       });

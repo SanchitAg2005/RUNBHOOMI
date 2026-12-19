@@ -129,7 +129,14 @@ function requireAuth(req, res, next) {
   }
 }
 
-// Admin Login (verified against MongoDB login_details collection)
+function requireAdmin(req, res, next) {
+  if (!req.admin || req.admin.role !== 'admin') {
+    return res.status(403).json({ error: 'Forbidden: Main administrator access required' });
+  }
+  next();
+}
+
+// Admin & Scorekeeper Login (verified against MongoDB login_details or env credentials)
 app.post('/api/admin/login', async (req, res) => {
   try {
     await connectDB();
@@ -137,16 +144,29 @@ app.post('/api/admin/login', async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
-    const user = await LoginDetail.findOne({ email: email.trim() }).lean();
+    const cleanEmail = email.trim();
+
+    // Check env-configured scorekeeper credentials first
+    if (process.env.CRICKET_SCOREKEEPER_EMAIL && cleanEmail === process.env.CRICKET_SCOREKEEPER_EMAIL.trim() && password === process.env.CRICKET_SCOREKEEPER_PASSWORD) {
+      const token = jwt.sign({ email: cleanEmail, role: 'cricket_scorekeeper' }, process.env.JWT_SECRET, { expiresIn: '12h' });
+      return res.json({ token, role: 'cricket_scorekeeper' });
+    }
+    if (process.env.FOOTBALL_SCOREKEEPER_EMAIL && cleanEmail === process.env.FOOTBALL_SCOREKEEPER_EMAIL.trim() && password === process.env.FOOTBALL_SCOREKEEPER_PASSWORD) {
+      const token = jwt.sign({ email: cleanEmail, role: 'football_scorekeeper' }, process.env.JWT_SECRET, { expiresIn: '12h' });
+      return res.json({ token, role: 'football_scorekeeper' });
+    }
+
+    const user = await LoginDetail.findOne({ email: cleanEmail }).lean();
     if (!user || !verifyPassword(password, user)) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
+    const role = user.role || 'admin';
     const token = jwt.sign(
-      { email: user.email, role: user.role || 'admin' },
+      { email: user.email, role },
       process.env.JWT_SECRET,
       { expiresIn: '12h' }
     );
-    return res.json({ token });
+    return res.json({ token, role });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Login failed' });
   }
@@ -170,8 +190,8 @@ app.get('/api/state', async (req, res) => {
   }
 });
 
-// Admin: Teams & Players
-app.post('/api/teams', requireAuth, async (req, res) => {
+// Admin: Teams & Players (Main Admin only)
+app.post('/api/teams', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const team = await Team.create(req.body);
@@ -181,7 +201,7 @@ app.post('/api/teams', requireAuth, async (req, res) => {
   }
 });
 
-app.put('/api/teams/:id', requireAuth, async (req, res) => {
+app.put('/api/teams/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const team = await Team.findOneAndUpdate({ id: req.params.id }, req.body, { new: true });
@@ -192,7 +212,7 @@ app.put('/api/teams/:id', requireAuth, async (req, res) => {
   }
 });
 
-app.delete('/api/teams/:id', requireAuth, async (req, res) => {
+app.delete('/api/teams/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     await Team.findOneAndDelete({ id: req.params.id });
@@ -202,7 +222,7 @@ app.delete('/api/teams/:id', requireAuth, async (req, res) => {
   }
 });
 
-app.post('/api/teams/:id/players', requireAuth, async (req, res) => {
+app.post('/api/teams/:id/players', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const team = await Team.findOneAndUpdate(
@@ -217,7 +237,7 @@ app.post('/api/teams/:id/players', requireAuth, async (req, res) => {
   }
 });
 
-app.put('/api/teams/:id/players/:index', requireAuth, async (req, res) => {
+app.put('/api/teams/:id/players/:index', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const team = await Team.findOne({ id: req.params.id });
@@ -232,7 +252,7 @@ app.put('/api/teams/:id/players/:index', requireAuth, async (req, res) => {
   }
 });
 
-app.delete('/api/teams/:id/players/:index', requireAuth, async (req, res) => {
+app.delete('/api/teams/:id/players/:index', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const team = await Team.findOne({ id: req.params.id });
@@ -247,11 +267,46 @@ app.delete('/api/teams/:id/players/:index', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: Live Scoreboard (supports matchId to sync directly with Playoff match)
+// Admin & Scorekeeper: Live Scoreboard (supports matchId to sync directly with Playoff match)
 app.put('/api/events/:id/score', requireAuth, async (req, res) => {
   try {
     await connectDB();
+    const role = req.admin?.role;
+    const eventId = req.params.id;
     const { matchId, scoreA, scoreB, teamADetail, teamBDetail, status, note, winner, winnerTeamId } = req.body;
+
+    if (role !== 'admin') {
+      if (role === 'cricket_scorekeeper' && !eventId.startsWith('cricket')) {
+        return res.status(403).json({ error: 'Forbidden: Cricket scorekeeper can only update Cricket matches' });
+      }
+      if (role === 'football_scorekeeper' && !eventId.startsWith('football')) {
+        return res.status(403).json({ error: 'Forbidden: Football scorekeeper can only update Football matches' });
+      }
+      if (role !== 'cricket_scorekeeper' && role !== 'football_scorekeeper') {
+        return res.status(403).json({ error: 'Forbidden: Insufficient permissions' });
+      }
+      if (status && status !== 'LIVE') {
+        return res.status(403).json({ error: 'Forbidden: Scorekeepers can only update LIVE matches' });
+      }
+      // Verify the target playoff match is currently LIVE
+      if (matchId) {
+        const playoffCheck = await Playoff.findOne({ eventId }).lean();
+        let foundMatch = null;
+        if (playoffCheck) {
+          ['qf', 'sf', 'final'].forEach(stage => {
+            (playoffCheck[stage] || []).forEach(m => {
+              if (m && m.id === matchId) foundMatch = m;
+            });
+          });
+        }
+        if (!foundMatch || foundMatch.status !== 'LIVE') {
+          return res.status(403).json({ error: 'Forbidden: Scorekeepers cannot edit SCHEDULED or COMPLETED matches' });
+        }
+      } else {
+        return res.status(403).json({ error: 'Forbidden: Valid live matchId required' });
+      }
+    }
+
     const score = await Score.findOneAndUpdate(
       { eventId: req.params.id },
       { eventId: req.params.id, ...req.body },
@@ -292,8 +347,8 @@ app.put('/api/events/:id/score', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: Venue & Faculty Coordinators
-app.put('/api/events/:id/meta', requireAuth, async (req, res) => {
+// Admin: Venue & Faculty Coordinators (Main Admin only)
+app.put('/api/events/:id/meta', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const meta = await EventMeta.findOneAndUpdate(
@@ -307,8 +362,8 @@ app.put('/api/events/:id/meta', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: Playoffs
-app.put('/api/events/:id/playoffs', requireAuth, async (req, res) => {
+// Admin: Playoffs (Main Admin only)
+app.put('/api/events/:id/playoffs', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const playoff = await Playoff.findOneAndUpdate(
@@ -357,8 +412,8 @@ app.put('/api/profile-photos/:key', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: School Points Management (Inauguration & Event Points)
-app.put('/api/schools/:code/points', requireAuth, async (req, res) => {
+// Admin: School Points Management (Main Admin only)
+app.put('/api/schools/:code/points', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const update = { schoolCode: req.params.code };
@@ -383,8 +438,8 @@ app.put('/api/schools/:code/points', requireAuth, async (req, res) => {
   }
 });
 
-// Admin: Cloudinary Signed Upload Signature
-app.post('/api/cloudinary/signature', requireAuth, (req, res) => {
+// Admin: Cloudinary Signed Upload Signature (Main Admin only)
+app.post('/api/cloudinary/signature', requireAuth, requireAdmin, (req, res) => {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
@@ -398,8 +453,8 @@ app.post('/api/cloudinary/signature', requireAuth, (req, res) => {
   res.json({ timestamp, signature, cloudName, apiKey, folder });
 });
 
-// Admin: Community Posts
-app.post('/api/community', requireAuth, async (req, res) => {
+// Admin: Community Posts (Main Admin only)
+app.post('/api/community', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const post = await Community.create(req.body);
@@ -409,7 +464,7 @@ app.post('/api/community', requireAuth, async (req, res) => {
   }
 });
 
-app.put('/api/community/:id', requireAuth, async (req, res) => {
+app.put('/api/community/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const post = await Community.findOneAndUpdate(
@@ -424,7 +479,7 @@ app.put('/api/community/:id', requireAuth, async (req, res) => {
   }
 });
 
-app.delete('/api/community/:id', requireAuth, async (req, res) => {
+app.delete('/api/community/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
     const post = await Community.findOneAndDelete({ id: req.params.id });
