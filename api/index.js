@@ -95,6 +95,18 @@ const ProfilePhotoSchema = new mongoose.Schema({
   imageUrl: String
 });
 
+const IndividualResultSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  eventId: { type: String, required: true },
+  category: { type: String, default: '' },
+  position: { type: Number, required: true, enum: [1, 2, 3] },
+  name: { type: String, required: true },
+  school: { type: String, required: true },
+  enrollment: { type: String, required: true },
+  performance: { type: String, default: '' }
+});
+IndividualResultSchema.index({ eventId: 1, category: 1, position: 1 }, { unique: true });
+
 const LoginDetail = mongoose.models.LoginDetail || mongoose.model('LoginDetail', LoginDetailSchema, 'login_details');
 const Team = mongoose.models.Team || mongoose.model('Team', TeamSchema);
 const Score = mongoose.models.Score || mongoose.model('Score', ScoreSchema);
@@ -103,6 +115,7 @@ const Community = mongoose.models.Community || mongoose.model('Community', Commu
 const Playoff = mongoose.models.Playoff || mongoose.model('Playoff', PlayoffSchema);
 const SchoolPoints = mongoose.models.SchoolPoints || mongoose.model('SchoolPoints', SchoolPointsSchema);
 const ProfilePhoto = mongoose.models.ProfilePhoto || mongoose.model('ProfilePhoto', ProfilePhotoSchema);
+const IndividualResult = mongoose.models.IndividualResult || mongoose.model('IndividualResult', IndividualResultSchema);
 
 function verifyPassword(inputPassword, userDoc) {
   if (userDoc.passwordHash) {
@@ -176,15 +189,16 @@ app.post('/api/admin/login', async (req, res) => {
 app.get('/api/state', async (req, res) => {
   try {
     await connectDB();
-    const [teams, scores, eventMeta, community, playoffs, schoolPoints] = await Promise.all([
+    const [teams, scores, eventMeta, community, playoffs, schoolPoints, individualResults] = await Promise.all([
       Team.find().lean(),
       Score.find().lean(),
       EventMeta.find().lean(),
       Community.find().sort({ _id: -1 }).lean(),
       Playoff.find().lean(),
-      SchoolPoints.find().lean()
+      SchoolPoints.find().lean(),
+      IndividualResult.find().sort({ eventId: 1, category: 1, position: 1 }).lean()
     ]);
-    res.json({ teams, scores, eventMeta, community, playoffs, schoolPoints });
+    res.json({ teams, scores, eventMeta, community, playoffs, schoolPoints, individualResults });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -407,6 +421,71 @@ app.put('/api/profile-photos/:key', requireAuth, async (req, res) => {
       { upsert: true, new: true }
     );
     res.json(doc);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Individual Event Results (Main Admin only)
+app.post('/api/individual-results', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const { eventId, category = '', position, name, school, enrollment, performance = '' } = req.body || {};
+    const pos = Number(position);
+    if (!eventId || ![1, 2, 3].includes(pos) || !name || !school || !enrollment) {
+      return res.status(400).json({ error: 'Event, valid position (1-3), name, department, and enrollment number are required.' });
+    }
+    const cleanCat = String(category).trim();
+    const dup = await IndividualResult.findOne({ eventId, category: cleanCat, position: pos }).lean();
+    if (dup) {
+      return res.status(409).json({ error: `Position ${pos} is already assigned for this event${cleanCat ? ` (${cleanCat})` : ''}.` });
+    }
+    const doc = await IndividualResult.create({
+      id: `ind-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      eventId,
+      category: cleanCat,
+      position: pos,
+      name: String(name).trim(),
+      school: String(school).trim(),
+      enrollment: String(enrollment).trim(),
+      performance: String(performance).trim()
+    });
+    res.status(201).json(doc);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/individual-results/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const { eventId, category = '', position, name, school, enrollment, performance = '' } = req.body || {};
+    const pos = Number(position);
+    if (!eventId || ![1, 2, 3].includes(pos) || !name || !school || !enrollment) {
+      return res.status(400).json({ error: 'Event, valid position (1-3), name, department, and enrollment number are required.' });
+    }
+    const cleanCat = String(category).trim();
+    const dup = await IndividualResult.findOne({ id: { $ne: req.params.id }, eventId, category: cleanCat, position: pos }).lean();
+    if (dup) {
+      return res.status(409).json({ error: `Position ${pos} is already assigned for this event${cleanCat ? ` (${cleanCat})` : ''}.` });
+    }
+    const doc = await IndividualResult.findOneAndUpdate(
+      { id: req.params.id },
+      { eventId, category: cleanCat, position: pos, name: String(name).trim(), school: String(school).trim(), enrollment: String(enrollment).trim(), performance: String(performance).trim() },
+      { new: true }
+    );
+    if (!doc) return res.status(404).json({ error: 'Result not found' });
+    res.json(doc);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/individual-results/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    await IndividualResult.findOneAndDelete({ id: req.params.id });
+    res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

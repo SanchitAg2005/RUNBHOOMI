@@ -552,6 +552,82 @@
       </div>
 
       <!-- Playoff Bracket -->
+      ${(() => {
+        const indParentMap = {
+          'discuss-throw-boys': 'athletics',
+          'discuss-throw-girls': 'athletics',
+          'athletics-boys': 'athletics',
+          'athletics-girls': 'athletics',
+          'power-lifting-boys': 'powerlifting',
+          'power-lifting-girls': 'powerlifting',
+          'taekwondo-boys': 'taekwondo',
+          'taekwondo-girls': 'taekwondo',
+          'chess-boys': 'chess',
+          'chess-girls': 'chess',
+          'tug-of-war-boys': 'tug-of-war',
+          'tug-of-war-girls': 'tug-of-war',
+          'tennis-boys': 'table-tennis',
+          'tennis-girls': 'table-tennis'
+        };
+        const indLabelMap = {
+          'discuss-throw-boys': 'Discuss Throw Boys',
+          'discuss-throw-girls': 'Discuss Throw Girls',
+          'athletics-boys': 'Athletics Boys',
+          'athletics-girls': 'Athletics Girls',
+          'power-lifting-boys': 'Power Lifting Boys',
+          'power-lifting-girls': 'Power Lifting Girls',
+          'taekwondo-boys': 'Taekwondo Boys',
+          'taekwondo-girls': 'Taekwondo Girls',
+          'chess-boys': 'Chess Boys',
+          'chess-girls': 'Chess Girls',
+          'tug-of-war-boys': 'Tug of War Boys',
+          'tug-of-war-girls': 'Tug of War Girls',
+          'tennis-boys': 'Tennis Boys',
+          'tennis-girls': 'Tennis Girls'
+        };
+        const indResults = (state.individualResults || []).filter(r => r.eventId === ev.id || indParentMap[r.eventId] === ev.id);
+        if (!indResults.length) return '';
+        const grouped = {};
+        indResults.forEach(r => {
+          const evLabel = indLabelMap[r.eventId] || '';
+          const key = evLabel && r.category ? `${evLabel} — ${r.category}` : (evLabel || r.category || 'Final Standings');
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(r);
+        });
+        const posBadge = p => p === 1
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">1st</span>'
+          : p === 2
+            ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[11px]">2nd</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold text-[11px]">3rd</span>';
+        return `
+          <section class="neo-glass p-5 mb-5">
+            <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <i data-lucide="medal" class="w-5 h-5 text-amber-500"></i> Individual Event Results
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${Object.entries(grouped).map(([cat, list]) => `
+                <div class="neo-well p-4 space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-500">${cat}</div>
+                  ${list.sort((a, b) => a.position - b.position).map(r => {
+          const sc = getSchool(r.school);
+          return `
+                      <div class="bg-white/80 rounded-xl p-3 flex items-center justify-between gap-2 text-sm">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          ${posBadge(r.position)}
+                          <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">${r.name}</div>
+                            <div class="text-xs text-slate-500">${sc.shortName} (${sc.code})${r.performance ? ` • ${r.performance}` : ''}</div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+        }).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      })()}
       <section class="neo-glass p-5 mb-5">
         <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
           <i data-lucide="git-branch" class="w-5 h-5 text-blue-600"></i> Playoff & Knockout Bracket
@@ -699,6 +775,84 @@
     }).join('')}
         </div>
       `}
+
+      ${(() => {
+        const indSportMap = {
+          'discuss-throw-boys': { sport: 'Discuss Throw', gender: 'BOYS' },
+          'discuss-throw-girls': { sport: 'Discuss Throw', gender: 'GIRLS' },
+          'athletics-boys': { sport: 'Athletics', gender: 'BOYS' },
+          'athletics-girls': { sport: 'Athletics', gender: 'GIRLS' },
+          'power-lifting-boys': { sport: 'Power Lifting', gender: 'BOYS' },
+          'power-lifting-girls': { sport: 'Power Lifting', gender: 'GIRLS' },
+          'taekwondo-boys': { sport: 'Taekwondo', gender: 'BOYS' },
+          'taekwondo-girls': { sport: 'Taekwondo', gender: 'GIRLS' },
+          'chess-boys': { sport: 'Chess', gender: 'BOYS' },
+          'chess-girls': { sport: 'Chess', gender: 'GIRLS' },
+          'tug-of-war-boys': { sport: 'Tug of War', gender: 'BOYS' },
+          'tug-of-war-girls': { sport: 'Tug of War', gender: 'GIRLS' },
+          'tennis-boys': { sport: 'Tennis', gender: 'BOYS' },
+          'tennis-girls': { sport: 'Tennis', gender: 'GIRLS' }
+        };
+        const indResults = (state.individualResults || []).filter(r => r && r.name);
+        if (!indResults.length) return '';
+        const grouped = {};
+        indResults.forEach(r => {
+          const meta = indSportMap[r.eventId] || {
+            sport: state.events.find(e => e.id === r.eventId)?.name || r.eventId,
+            gender: (r.eventId || '').includes('girl') ? 'GIRLS' : 'BOYS'
+          };
+          const cardTitle = r.category ? `${meta.sport} — ${r.category}` : meta.sport;
+          if (!grouped[cardTitle]) grouped[cardTitle] = { BOYS: [], GIRLS: [] };
+          grouped[cardTitle][meta.gender].push(r);
+        });
+        const filteredGroups = Object.entries(grouped).filter(([key, sections]) => {
+          if (!searchQuery) return true;
+          const all = [...sections.BOYS, ...sections.GIRLS];
+          const hay = `${key} ${all.map(r => `${r.name} ${r.school} ${r.category || ''}`).join(' ')}`;
+          return fuzzyScore(searchQuery, hay) > 0;
+        });
+        if (!filteredGroups.length) return '';
+        const podiumLabel = p => p === 1 ? '🥇 1st' : p === 2 ? '🥈 2nd' : '🥉 3rd';
+        const renderGenderBlock = (label, list) => {
+          if (!list.length) return '';
+          return `
+            <div class="space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider ${label === 'BOYS' ? 'text-blue-700' : 'text-pink-700'}">${label}</div>
+              ${list.sort((a, b) => a.position - b.position).map(r => {
+                const sc = getSchool(r.school);
+                return `
+                  <div class="neo-well p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold text-slate-600">${podiumLabel(r.position)} Position</div>
+                      <div class="text-sm font-bold text-slate-900 truncate">${r.name}</div>
+                      <div class="text-xs text-slate-500">${sc.shortName} <span class="font-mono">(${sc.code})</span></div>
+                    </div>
+                    ${r.performance ? `<span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-slate-800 shrink-0">${r.performance}</span>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        };
+        return `
+          <div class="mt-8 mb-4">
+            <h2 class="text-xl font-extrabold text-slate-900">Individual Event Results</h2>
+            <p class="text-xs md:text-sm text-slate-500">Declared podium standings (Boys &amp; Girls)</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filteredGroups.map(([title, sections]) => `
+              <div class="neo-glass-elevated p-4 md:p-5 space-y-3 border-t-4 border-t-amber-400">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">${title}</h3>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Result</span>
+                </div>
+                ${renderGenderBlock('BOYS', sections.BOYS)}
+                ${renderGenderBlock('GIRLS', sections.GIRLS)}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      })()}
     `;
   }
 
@@ -1218,6 +1372,7 @@
       const data = await res.json();
       if (data.teams) state.teams = data.teams;
       if (data.community) state.community = data.community;
+      if (data.individualResults) state.individualResults = data.individualResults;
       (data.scores || []).forEach(sc => {
         const ev = state.events.find(e => e.id === sc.eventId);
         if (ev) {

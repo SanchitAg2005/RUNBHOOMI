@@ -120,6 +120,7 @@
             state.community = data.community || [];
             state.playoffs = data.playoffs || [];
             state.profilePhotos = data.profilePhotos || [];
+            state.individualResults = data.individualResults || [];
             (data.scores || []).forEach(sc => {
               const ev = state.events.find(e => e.id === sc.eventId);
               if (ev) {
@@ -690,6 +691,110 @@
         render();
       };
 
+      // Individual Event Results (Fixed List of 14 Events — Without Playoffs)
+      const ATHLETICS_CATEGORIES = ['100m', '200m', '400m', '4×100m Relay', 'Long Jump', 'Shot Put', 'Javelin Throw'];
+      const INDIVIDUAL_EVENTS = [
+        { id: 'discuss-throw-boys', name: 'Discuss Throw Boys', parentId: 'athletics', hasCategory: false, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 32.5 m' },
+        { id: 'discuss-throw-girls', name: 'Discuss Throw Girls', parentId: 'athletics', hasCategory: false, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 24.8 m' },
+        { id: 'athletics-boys', name: 'Athletics Boys', parentId: 'athletics', hasCategory: true, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 6.45 m / 11.2 s' },
+        { id: 'athletics-girls', name: 'Athletics Girls', parentId: 'athletics', hasCategory: true, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 5.10 m / 12.8 s' },
+        { id: 'power-lifting-boys', name: 'Power Lifting Boys', parentId: 'powerlifting', hasCategory: false, measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 160 kg' },
+        { id: 'power-lifting-girls', name: 'Power Lifting Girls', parentId: 'powerlifting', hasCategory: false, measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 95 kg' },
+        { id: 'taekwondo-boys', name: 'Taekwondo Boys', parentId: 'taekwondo', hasCategory: false, measureLabel: '' },
+        { id: 'taekwondo-girls', name: 'Taekwondo Girls', parentId: 'taekwondo', hasCategory: false, measureLabel: '' },
+        { id: 'chess-boys', name: 'Chess Boys', parentId: 'chess', hasCategory: false, measureLabel: '' },
+        { id: 'chess-girls', name: 'Chess Girls', parentId: 'chess', hasCategory: false, measureLabel: '' },
+        { id: 'tug-of-war-boys', name: 'Tug of War Boys', parentId: 'tug-of-war', hasCategory: false, measureLabel: '' },
+        { id: 'tug-of-war-girls', name: 'Tug of War Girls', parentId: 'tug-of-war', hasCategory: false, measureLabel: '' },
+        { id: 'tennis-boys', name: 'Tennis Boys', parentId: 'table-tennis', hasCategory: false, measureLabel: '' },
+        { id: 'tennis-girls', name: 'Tennis Girls', parentId: 'table-tennis', hasCategory: false, measureLabel: '' }
+      ];
+      let selectedIndEventId = INDIVIDUAL_EVENTS[0].id;
+      let editingIndResultId = null;
+
+      function getIndividualEvents() {
+        return INDIVIDUAL_EVENTS;
+      }
+
+      function getIndEventMeta(id) {
+        return INDIVIDUAL_EVENTS.find(e => e.id === id) || INDIVIDUAL_EVENTS[0];
+      }
+
+      window.selectIndividualEvent = function (eventId) {
+        selectedIndEventId = eventId;
+        render();
+      };
+
+      window.adminCancelEditIndividual = function () {
+        editingIndResultId = null;
+        render();
+      };
+
+      window.adminEditIndividualResult = function (id) {
+        const rec = (state.individualResults || []).find(r => r.id === id);
+        if (!rec) return;
+        editingIndResultId = id;
+        selectedIndEventId = rec.eventId;
+        render();
+        setTimeout(() => {
+          if (document.getElementById('ind-name')) document.getElementById('ind-name').value = rec.name;
+          if (document.getElementById('ind-school')) document.getElementById('ind-school').value = rec.school;
+          if (document.getElementById('ind-enroll')) document.getElementById('ind-enroll').value = rec.enrollment;
+          if (document.getElementById('ind-pos')) document.getElementById('ind-pos').value = String(rec.position);
+          if (document.getElementById('ind-category')) document.getElementById('ind-category').value = rec.category || '';
+          if (document.getElementById('ind-performance')) document.getElementById('ind-performance').value = rec.performance || '';
+        }, 0);
+      };
+
+      window.adminSaveIndividualResult = async function (e) {
+        e.preventDefault();
+        const eventId = document.getElementById('ind-event').value;
+        const name = document.getElementById('ind-name').value.trim();
+        const school = document.getElementById('ind-school').value;
+        const enrollment = document.getElementById('ind-enroll').value.trim();
+        const position = Number(document.getElementById('ind-pos').value);
+        const evMeta = getIndEventMeta(eventId);
+        const category = evMeta.hasCategory ? (document.getElementById('ind-category')?.value || '').trim() : '';
+        const performance = evMeta.measureLabel ? (document.getElementById('ind-performance')?.value || '').trim() : '';
+
+        if (!name || !enrollment || !school || ![1, 2, 3].includes(position)) {
+          showToast('Please fill all required fields');
+          return;
+        }
+        try {
+          if (editingIndResultId) {
+            await apiFetch(`/api/individual-results/${editingIndResultId}`, {
+              method: 'PUT',
+              body: JSON.stringify({ eventId, category, position, name, school, enrollment, performance })
+            });
+            showToast('Result updated');
+          } else {
+            await apiFetch('/api/individual-results', {
+              method: 'POST',
+              body: JSON.stringify({ eventId, category, position, name, school, enrollment, performance })
+            });
+            showToast('Result saved');
+          }
+          editingIndResultId = null;
+          await syncFromDB();
+          render();
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+
+      window.adminDeleteIndividualResult = async function (id) {
+        if (!confirm('Delete this result?')) return;
+        try {
+          await apiFetch(`/api/individual-results/${id}`, { method: 'DELETE' });
+          await syncFromDB();
+          render();
+          showToast('Result deleted');
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+
       // School Points Management (Inauguration + Event Points)
       window.recalcSchoolTotal = function (code) {
         const inaug = Number(document.getElementById(`inaug-input-${code}`)?.value || 0);
@@ -807,6 +912,92 @@
       };
 
       function renderTabContent() {
+        if (activeAdminTab === 'individual') {
+          const indEvents = getIndividualEvents();
+          const evMeta = getIndEventMeta(selectedIndEventId);
+          const results = state.individualResults || [];
+          const grouped = {};
+          results.forEach(r => {
+            const evName = getIndEventMeta(r.eventId)?.id === r.eventId ? getIndEventMeta(r.eventId).name : (state.events.find(e => e.id === r.eventId)?.name || r.eventId);
+            const key = r.category ? `${evName} — ${r.category}` : evName;
+            if (!grouped[key]) grouped[key] = [];
+            grouped[key].push(r);
+          });
+          const posLabel = p => p === 1 ? '1st' : p === 2 ? '2nd' : '3rd';
+          return `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <form onsubmit="adminSaveIndividualResult(event)" class="neo-glass p-5 space-y-3 h-fit">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-lg font-bold text-slate-900">${editingIndResultId ? 'Edit Individual Result' : 'Add Individual Event Result'}</h2>
+                  ${editingIndResultId ? `<button type="button" onclick="adminCancelEditIndividual()" class="text-xs font-semibold text-slate-500 hover:underline">Cancel</button>` : ''}
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Select Event</label>
+                  <select id="ind-event" onchange="selectIndividualEvent(this.value)" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                    ${indEvents.map(ev => `<option value="${ev.id}" ${ev.id === selectedIndEventId ? 'selected' : ''}>${ev.name}</option>`).join('')}
+                  </select>
+                </div>
+                ${evMeta.hasCategory || evMeta.measureLabel ? `
+                  <div class="grid ${evMeta.hasCategory ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                    ${evMeta.hasCategory ? `
+                    <div>
+                      <label class="text-xs font-bold text-slate-600">Athletics Category</label>
+                      <select id="ind-category" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                        ${ATHLETICS_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                      </select>
+                    </div>` : ''}
+                    ${evMeta.measureLabel ? `
+                    <div>
+                      <label class="text-xs font-bold text-slate-600">${evMeta.measureLabel}</label>
+                      <input id="ind-performance" type="text" placeholder="${evMeta.measurePlaceholder || ''}" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none" />
+                    </div>` : ''}
+                  </div>
+                ` : ''}
+                <input id="ind-name" type="text" placeholder="Participant Full Name" required class="w-full neo-well px-3 py-2.5 text-sm outline-none" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="ind-school" class="neo-well px-3 py-2.5 text-sm outline-none">
+                    ${state.schools.map(s => `<option value="${s.code}">${s.shortName} (${s.code})</option>`).join('')}
+                  </select>
+                  <input id="ind-enroll" type="text" placeholder="Enrollment No." required class="neo-well px-3 py-2.5 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-600">Winning Position</label>
+                  <select id="ind-pos" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
+                    <option value="1">1st Position</option>
+                    <option value="2">2nd Position</option>
+                    <option value="3">3rd Position</option>
+                  </select>
+                </div>
+                <button type="submit" class="neo-btn neo-btn-primary w-full">${editingIndResultId ? 'Update Result' : 'Save Winner'}</button>
+              </form>
+
+              <div class="neo-glass p-5">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Saved Individual Results (${results.length})</h3>
+                <div class="space-y-3 max-h-[500px] overflow-y-auto">
+                  ${Object.keys(grouped).length === 0 ? '<p class="text-xs text-slate-500">No individual event results added yet.</p>' : Object.entries(grouped).map(([grp, list]) => `
+                    <div class="neo-well p-3 space-y-2">
+                      <div class="text-xs font-bold text-slate-800">${grp}</div>
+                      ${list.sort((a, b) => a.position - b.position).map(r => `
+                        <div class="bg-white/80 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+                          <div class="min-w-0">
+                            <span class="font-bold text-blue-700 mr-1">${posLabel(r.position)}</span>
+                            <span class="font-semibold text-slate-900">${r.name}</span>
+                            <span class="text-slate-500 ml-1">(${r.school} • ${r.enrollment})${r.performance ? ` • ${r.performance}` : ''}</span>
+                          </div>
+                          <div class="flex gap-1 shrink-0">
+                            <button type="button" onclick="adminEditIndividualResult('${r.id}')" class="neo-btn text-[11px] px-2 py-0.5 min-h-0">Edit</button>
+                            <button type="button" onclick="adminDeleteIndividualResult('${r.id}')" class="neo-btn text-[11px] px-2 py-0.5 min-h-0 text-red-600">Del</button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         if (activeAdminTab === 'points') {
           return `
             <div class="mb-4">
@@ -1302,6 +1493,7 @@
             { id: 'students', label: 'Qualified Students' },
             { id: 'scoreboard', label: 'Live Scoreboard' },
             { id: 'playoffs', label: 'Playoffs' },
+            { id: 'individual', label: 'Individual Event Results' },
             { id: 'points', label: 'School Points Management' },
             { id: 'community', label: 'Community Photos' },
             { id: 'venue', label: 'Venue & Coordinators' }
