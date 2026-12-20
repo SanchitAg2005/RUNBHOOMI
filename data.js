@@ -197,7 +197,7 @@ window.RUNBHOOMI_EVENTS = [
   },
   {
     id: 'handball-boys',
-    name: 'Handball (Boys & Girls)',
+    name: 'Handball (Girls)',
     sport: 'Handball',
     type: 'Team',
     category: 'Girls',
