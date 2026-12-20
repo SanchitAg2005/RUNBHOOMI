@@ -200,7 +200,7 @@ window.RUNBHOOMI_EVENTS = [
     name: 'Handball (Boys & Girls)',
     sport: 'Handball',
     type: 'Team',
-    category: 'Boys / Girls',
+    category: 'Girls',
     format: '2 Periods × 30 Mins • 7 Players',
     venue: 'Handball Court',
     status: 'UPCOMING',
