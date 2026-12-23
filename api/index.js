@@ -18,6 +18,12 @@ async function connectDB() {
   if (cachedConn && mongoose.connection.readyState === 1) return cachedConn;
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set');
   cachedConn = await mongoose.connect(process.env.MONGODB_URI);
+  // Older deployments have a unique index that blocks tied positions. Drop it if it is still there.
+  try {
+    await mongoose.connection.collection('individualresults').dropIndex('eventId_1_category_1_position_1');
+  } catch (err) {
+    if (!['IndexNotFound', 'NamespaceNotFound'].includes(err.codeName)) console.warn('Index cleanup failed:', err.message);
+  }
   return cachedConn;
 }
 
@@ -103,9 +109,12 @@ const IndividualResultSchema = new mongoose.Schema({
   name: { type: String, required: true },
   school: { type: String, required: true },
   enrollment: { type: String, required: true },
+  partnerName: { type: String, default: '' },
+  partnerEnrollment: { type: String, default: '' },
   performance: { type: String, default: '' }
 });
-IndividualResultSchema.index({ eventId: 1, category: 1, position: 1 }, { unique: true });
+// Not unique: several participants can share a position (tie).
+IndividualResultSchema.index({ eventId: 1, category: 1 });
 
 const LoginDetail = mongoose.models.LoginDetail || mongoose.model('LoginDetail', LoginDetailSchema, 'login_details');
 const Team = mongoose.models.Team || mongoose.model('Team', TeamSchema);
@@ -427,28 +436,71 @@ app.put('/api/profile-photos/:key', requireAuth, async (req, res) => {
 });
 
 // Admin: Individual Event Results (Main Admin only)
+const TABLE_TENNIS_EVENTS = ['tennis-boys', 'tennis-girls'];
+const TABLE_TENNIS_CATEGORIES = ['Singles', 'Doubles'];
+const WEIGHT_CATEGORY_EVENTS = ['power-lifting-boys', 'power-lifting-girls', 'taekwondo-boys', 'taekwondo-girls'];
+
+// Validates a result and returns { data } or { status, error }.
+// Ties are allowed; only the same participant twice in one event category is rejected.
+async function prepareIndividualResult(body, currentId) {
+  const text = v => String(v || '').trim().replace(/\s+/g, ' ');
+  const { eventId, position } = body;
+  const pos = Number(position);
+  const name = text(body.name);
+  const school = text(body.school);
+  const enrollment = text(body.enrollment);
+  let category = text(body.category);
+
+  if (!eventId || ![1, 2, 3].includes(pos) || !name || !school || !enrollment) {
+    return { status: 400, error: 'Event, valid position (1-3), name, department, and enrollment number are required.' };
+  }
+  if (TABLE_TENNIS_EVENTS.includes(eventId) && !TABLE_TENNIS_CATEGORIES.includes(category)) {
+    return { status: 400, error: 'Select Singles or Doubles for Table Tennis.' };
+  }
+  if (WEIGHT_CATEGORY_EVENTS.includes(eventId) && !category) {
+    return { status: 400, error: 'Enter the weight category.' };
+  }
+
+  const isDoubles = TABLE_TENNIS_EVENTS.includes(eventId) && category === 'Doubles';
+  const partnerName = isDoubles ? text(body.partnerName) : '';
+  const partnerEnrollment = isDoubles ? text(body.partnerEnrollment) : '';
+  if (isDoubles && (!partnerName || !partnerEnrollment)) {
+    return { status: 400, error: "Enter the doubles partner's name and enrollment number." };
+  }
+
+  const others = await IndividualResult.find(currentId ? { eventId, id: { $ne: currentId } } : { eventId }).lean();
+
+  // Reuse the spelling already saved, so "65 KG" and "65 kg" stay one category
+  const sameCategory = others.find(r => (r.category || '').toLowerCase() === category.toLowerCase());
+  if (sameCategory) category = sameCategory.category;
+
+  const lower = v => String(v || '').toLowerCase();
+  const entered = [enrollment, partnerEnrollment].filter(Boolean).map(lower);
+  if (new Set(entered).size !== entered.length) {
+    return { status: 400, error: 'Both doubles players have the same enrollment number.' };
+  }
+  const repeated = others.some(r => (r.category || '') === category &&
+    [r.enrollment, r.partnerEnrollment].filter(Boolean).some(e => entered.includes(lower(e))));
+  if (repeated) {
+    return { status: 409, error: 'This participant already has a result in this event category.' };
+  }
+
+  return {
+    data: {
+      eventId, category, position: pos, name, school, enrollment,
+      partnerName, partnerEnrollment, performance: text(body.performance)
+    }
+  };
+}
+
 app.post('/api/individual-results', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
-    const { eventId, category = '', position, name, school, enrollment, performance = '' } = req.body || {};
-    const pos = Number(position);
-    if (!eventId || ![1, 2, 3].includes(pos) || !name || !school || !enrollment) {
-      return res.status(400).json({ error: 'Event, valid position (1-3), name, department, and enrollment number are required.' });
-    }
-    const cleanCat = String(category).trim();
-    const dup = await IndividualResult.findOne({ eventId, category: cleanCat, position: pos }).lean();
-    if (dup) {
-      return res.status(409).json({ error: `Position ${pos} is already assigned for this event${cleanCat ? ` (${cleanCat})` : ''}.` });
-    }
+    const result = await prepareIndividualResult(req.body || {});
+    if (result.error) return res.status(result.status).json({ error: result.error });
     const doc = await IndividualResult.create({
       id: `ind-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      eventId,
-      category: cleanCat,
-      position: pos,
-      name: String(name).trim(),
-      school: String(school).trim(),
-      enrollment: String(enrollment).trim(),
-      performance: String(performance).trim()
+      ...result.data
     });
     res.status(201).json(doc);
   } catch (err) {
@@ -459,21 +511,9 @@ app.post('/api/individual-results', requireAuth, requireAdmin, async (req, res) 
 app.put('/api/individual-results/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     await connectDB();
-    const { eventId, category = '', position, name, school, enrollment, performance = '' } = req.body || {};
-    const pos = Number(position);
-    if (!eventId || ![1, 2, 3].includes(pos) || !name || !school || !enrollment) {
-      return res.status(400).json({ error: 'Event, valid position (1-3), name, department, and enrollment number are required.' });
-    }
-    const cleanCat = String(category).trim();
-    const dup = await IndividualResult.findOne({ id: { $ne: req.params.id }, eventId, category: cleanCat, position: pos }).lean();
-    if (dup) {
-      return res.status(409).json({ error: `Position ${pos} is already assigned for this event${cleanCat ? ` (${cleanCat})` : ''}.` });
-    }
-    const doc = await IndividualResult.findOneAndUpdate(
-      { id: req.params.id },
-      { eventId, category: cleanCat, position: pos, name: String(name).trim(), school: String(school).trim(), enrollment: String(enrollment).trim(), performance: String(performance).trim() },
-      { new: true }
-    );
+    const result = await prepareIndividualResult(req.body || {}, req.params.id);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    const doc = await IndividualResult.findOneAndUpdate({ id: req.params.id }, result.data, { new: true });
     if (!doc) return res.status(404).json({ error: 'Result not found' });
     res.json(doc);
   } catch (err) {
