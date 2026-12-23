@@ -80,6 +80,8 @@
     }
   }
 
+  const escapeHtml = v => String(v || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
   function getSchool(code) {
     return state.schools.find(s => s.code === code) || state.schools[0];
   }
@@ -582,15 +584,16 @@
           'chess-girls': 'Chess Girls',
           'tug-of-war-boys': 'Tug of War Boys',
           'tug-of-war-girls': 'Tug of War Girls',
-          'tennis-boys': 'Tennis Boys',
-          'tennis-girls': 'Tennis Girls'
+          'tennis-boys': 'Table Tennis Boys',
+          'tennis-girls': 'Table Tennis Girls'
         };
         const indResults = (state.individualResults || []).filter(r => r.eventId === ev.id || indParentMap[r.eventId] === ev.id);
         if (!indResults.length) return '';
         const grouped = {};
         indResults.forEach(r => {
           const evLabel = indLabelMap[r.eventId] || '';
-          const key = evLabel && r.category ? `${evLabel} — ${r.category}` : (evLabel || r.category || 'Final Standings');
+          const category = escapeHtml(r.category);
+          const key = evLabel && category ? `${evLabel} — ${category}` : (evLabel || category || 'Final Standings');
           if (!grouped[key]) grouped[key] = [];
           grouped[key].push(r);
         });
@@ -615,7 +618,7 @@
                         <div class="flex items-center gap-2.5 min-w-0">
                           ${posBadge(r.position)}
                           <div class="min-w-0">
-                            <div class="font-bold text-slate-900 truncate">${r.name}</div>
+                            <div class="font-bold text-slate-900 ${r.partnerName ? '' : 'truncate'}">${r.name}${r.partnerName ? ` &amp; ${escapeHtml(r.partnerName)}` : ''}</div>
                             <div class="text-xs text-slate-500">${sc.shortName} (${sc.code})${r.performance ? ` • ${r.performance}` : ''}</div>
                           </div>
                         </div>
@@ -790,8 +793,8 @@
           'chess-girls': { sport: 'Chess', gender: 'GIRLS' },
           'tug-of-war-boys': { sport: 'Tug of War', gender: 'BOYS' },
           'tug-of-war-girls': { sport: 'Tug of War', gender: 'GIRLS' },
-          'tennis-boys': { sport: 'Tennis', gender: 'BOYS' },
-          'tennis-girls': { sport: 'Tennis', gender: 'GIRLS' }
+          'tennis-boys': { sport: 'Table Tennis', gender: 'BOYS' },
+          'tennis-girls': { sport: 'Table Tennis', gender: 'GIRLS' }
         };
         const indResults = (state.individualResults || []).filter(r => r && r.name);
         if (!indResults.length) return '';
@@ -801,14 +804,14 @@
             sport: state.events.find(e => e.id === r.eventId)?.name || r.eventId,
             gender: (r.eventId || '').includes('girl') ? 'GIRLS' : 'BOYS'
           };
-          const cardTitle = r.category ? `${meta.sport} — ${r.category}` : meta.sport;
+          const cardTitle = r.category ? `${meta.sport} — ${escapeHtml(r.category)}` : meta.sport;
           if (!grouped[cardTitle]) grouped[cardTitle] = { BOYS: [], GIRLS: [] };
           grouped[cardTitle][meta.gender].push(r);
         });
         const filteredGroups = Object.entries(grouped).filter(([key, sections]) => {
           if (!searchQuery) return true;
           const all = [...sections.BOYS, ...sections.GIRLS];
-          const hay = `${key} ${all.map(r => `${r.name} ${r.school} ${r.category || ''}`).join(' ')}`;
+          const hay = `${key} ${all.map(r => `${r.name} ${r.partnerName || ''} ${r.school} ${r.category || ''}`).join(' ')}`;
           return fuzzyScore(searchQuery, hay) > 0;
         });
         if (!filteredGroups.length) return '';
@@ -824,7 +827,7 @@
                   <div class="neo-well p-3 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <div class="text-[11px] font-bold text-slate-600">${podiumLabel(r.position)} Position</div>
-                      <div class="text-sm font-bold text-slate-900 truncate">${r.name}</div>
+                      <div class="text-sm font-bold text-slate-900 ${r.partnerName ? '' : 'truncate'}">${r.name}${r.partnerName ? ` &amp; ${escapeHtml(r.partnerName)}` : ''}</div>
                       <div class="text-xs text-slate-500">${sc.shortName} <span class="font-mono">(${sc.code})</span></div>
                     </div>
                     ${r.performance ? `<span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-white text-slate-800 shrink-0">${r.performance}</span>` : ''}
