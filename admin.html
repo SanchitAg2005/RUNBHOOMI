@@ -692,25 +692,57 @@
       };
 
       // Individual Event Results (Fixed List of 14 Events — Without Playoffs)
+      const TABLE_TENNIS_CATEGORIES = ['Singles', 'Doubles'];
+      const escapeHtml = v => String(v || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
       const ATHLETICS_CATEGORIES = ['100m', '200m', '400m', '4×100m Relay', 'Long Jump', 'Shot Put', 'Javelin Throw'];
       const INDIVIDUAL_EVENTS = [
         { id: 'discuss-throw-boys', name: 'Discuss Throw Boys', parentId: 'athletics', hasCategory: false, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 32.5 m' },
         { id: 'discuss-throw-girls', name: 'Discuss Throw Girls', parentId: 'athletics', hasCategory: false, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 24.8 m' },
         { id: 'athletics-boys', name: 'Athletics Boys', parentId: 'athletics', hasCategory: true, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 6.45 m / 11.2 s' },
         { id: 'athletics-girls', name: 'Athletics Girls', parentId: 'athletics', hasCategory: true, measureLabel: 'Performance / Distance (m)', measurePlaceholder: 'e.g. 5.10 m / 12.8 s' },
-        { id: 'power-lifting-boys', name: 'Power Lifting Boys', parentId: 'powerlifting', hasCategory: false, measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 160 kg' },
-        { id: 'power-lifting-girls', name: 'Power Lifting Girls', parentId: 'powerlifting', hasCategory: false, measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 95 kg' },
-        { id: 'taekwondo-boys', name: 'Taekwondo Boys', parentId: 'taekwondo', hasCategory: false, measureLabel: '' },
-        { id: 'taekwondo-girls', name: 'Taekwondo Girls', parentId: 'taekwondo', hasCategory: false, measureLabel: '' },
+        { id: 'power-lifting-boys', name: 'Power Lifting Boys', parentId: 'powerlifting', hasCategory: true, categoryType: 'custom', measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 160 kg' },
+        { id: 'power-lifting-girls', name: 'Power Lifting Girls', parentId: 'powerlifting', hasCategory: true, categoryType: 'custom', measureLabel: 'Weight / Performance (kg)', measurePlaceholder: 'e.g. 95 kg' },
+        { id: 'taekwondo-boys', name: 'Taekwondo Boys', parentId: 'taekwondo', hasCategory: true, categoryType: 'custom', measureLabel: '' },
+        { id: 'taekwondo-girls', name: 'Taekwondo Girls', parentId: 'taekwondo', hasCategory: true, categoryType: 'custom', measureLabel: '' },
         { id: 'chess-boys', name: 'Chess Boys', parentId: 'chess', hasCategory: false, measureLabel: '' },
         { id: 'chess-girls', name: 'Chess Girls', parentId: 'chess', hasCategory: false, measureLabel: '' },
         { id: 'tug-of-war-boys', name: 'Tug of War Boys', parentId: 'tug-of-war', hasCategory: false, measureLabel: '' },
         { id: 'tug-of-war-girls', name: 'Tug of War Girls', parentId: 'tug-of-war', hasCategory: false, measureLabel: '' },
-        { id: 'tennis-boys', name: 'Tennis Boys', parentId: 'table-tennis', hasCategory: false, measureLabel: '' },
-        { id: 'tennis-girls', name: 'Tennis Girls', parentId: 'table-tennis', hasCategory: false, measureLabel: '' }
+        { id: 'tennis-boys', name: 'Table Tennis Boys', parentId: 'table-tennis', hasCategory: true, categoryType: 'table-tennis', measureLabel: '' },
+        { id: 'tennis-girls', name: 'Table Tennis Girls', parentId: 'table-tennis', hasCategory: true, categoryType: 'table-tennis', measureLabel: '' }
       ];
       let selectedIndEventId = INDIVIDUAL_EVENTS[0].id;
       let editingIndResultId = null;
+      // Kept between saves so tied or multiple winners can be entered one after another
+      let indDraft = { category: '', position: '1' };
+
+      window.toggleDoublesFields = function () {
+        const wrap = document.getElementById('ind-partner-wrap');
+        if (!wrap) return;
+        const isDoubles = document.getElementById('ind-category')?.value === 'Doubles';
+        wrap.classList.toggle('hidden', !isDoubles);
+        wrap.querySelectorAll('input').forEach(i => { i.required = isDoubles; });
+      };
+
+      function renderCategoryField(evMeta) {
+        const cls = 'w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none';
+        const options = list => list.map(c => `<option value="${c}" ${c === indDraft.category ? 'selected' : ''}>${c}</option>`).join('');
+        if (evMeta.categoryType === 'custom') {
+          const used = [...new Set((state.individualResults || []).filter(r => r.eventId === evMeta.id && r.category).map(r => r.category))];
+          return `
+            <label class="text-xs font-bold text-slate-600">Weight Category</label>
+            <input id="ind-category" type="text" list="ind-category-list" required placeholder="Type category, e.g. Below 65 kg" value="${escapeHtml(indDraft.category)}" class="${cls}" />
+            <datalist id="ind-category-list">${used.map(c => `<option value="${escapeHtml(c)}"></option>`).join('')}</datalist>`;
+        }
+        if (evMeta.categoryType === 'table-tennis') {
+          return `
+            <label class="text-xs font-bold text-slate-600">Table Tennis Category</label>
+            <select id="ind-category" onchange="toggleDoublesFields()" class="${cls}">${options(TABLE_TENNIS_CATEGORIES)}</select>`;
+        }
+        return `
+          <label class="text-xs font-bold text-slate-600">Athletics Category</label>
+          <select id="ind-category" class="${cls}">${options(ATHLETICS_CATEGORIES)}</select>`;
+      }
 
       function getIndividualEvents() {
         return INDIVIDUAL_EVENTS;
@@ -722,6 +754,7 @@
 
       window.selectIndividualEvent = function (eventId) {
         selectedIndEventId = eventId;
+        indDraft = { category: '', position: '1' };
         render();
       };
 
@@ -735,13 +768,15 @@
         if (!rec) return;
         editingIndResultId = id;
         selectedIndEventId = rec.eventId;
+        indDraft = { category: rec.category || '', position: String(rec.position) };
         render();
         setTimeout(() => {
           if (document.getElementById('ind-name')) document.getElementById('ind-name').value = rec.name;
           if (document.getElementById('ind-school')) document.getElementById('ind-school').value = rec.school;
           if (document.getElementById('ind-enroll')) document.getElementById('ind-enroll').value = rec.enrollment;
           if (document.getElementById('ind-pos')) document.getElementById('ind-pos').value = String(rec.position);
-          if (document.getElementById('ind-category')) document.getElementById('ind-category').value = rec.category || '';
+          if (document.getElementById('ind-partner-name')) document.getElementById('ind-partner-name').value = rec.partnerName || '';
+          if (document.getElementById('ind-partner-enroll')) document.getElementById('ind-partner-enroll').value = rec.partnerEnrollment || '';
           if (document.getElementById('ind-performance')) document.getElementById('ind-performance').value = rec.performance || '';
         }, 0);
       };
@@ -757,6 +792,9 @@
         const category = evMeta.hasCategory ? (document.getElementById('ind-category')?.value || '').trim() : '';
         const performance = evMeta.measureLabel ? (document.getElementById('ind-performance')?.value || '').trim() : '';
 
+        const partnerName = category === 'Doubles' ? (document.getElementById('ind-partner-name')?.value || '').trim() : '';
+        const partnerEnrollment = category === 'Doubles' ? (document.getElementById('ind-partner-enroll')?.value || '').trim() : '';
+
         if (!name || !enrollment || !school || ![1, 2, 3].includes(position)) {
           showToast('Please fill all required fields');
           return;
@@ -765,17 +803,18 @@
           if (editingIndResultId) {
             await apiFetch(`/api/individual-results/${editingIndResultId}`, {
               method: 'PUT',
-              body: JSON.stringify({ eventId, category, position, name, school, enrollment, performance })
+              body: JSON.stringify({ eventId, category, position, name, school, enrollment, partnerName, partnerEnrollment, performance })
             });
             showToast('Result updated');
           } else {
             await apiFetch('/api/individual-results', {
               method: 'POST',
-              body: JSON.stringify({ eventId, category, position, name, school, enrollment, performance })
+              body: JSON.stringify({ eventId, category, position, name, school, enrollment, partnerName, partnerEnrollment, performance })
             });
             showToast('Result saved');
           }
           editingIndResultId = null;
+          indDraft = { category, position: String(position) };
           await syncFromDB();
           render();
         } catch (err) {
@@ -919,7 +958,7 @@
           const grouped = {};
           results.forEach(r => {
             const evName = getIndEventMeta(r.eventId)?.id === r.eventId ? getIndEventMeta(r.eventId).name : (state.events.find(e => e.id === r.eventId)?.name || r.eventId);
-            const key = r.category ? `${evName} — ${r.category}` : evName;
+            const key = r.category ? `${evName} — ${escapeHtml(r.category)}` : evName;
             if (!grouped[key]) grouped[key] = [];
             grouped[key].push(r);
           });
@@ -939,13 +978,7 @@
                 </div>
                 ${evMeta.hasCategory || evMeta.measureLabel ? `
                   <div class="grid ${evMeta.hasCategory ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                    ${evMeta.hasCategory ? `
-                    <div>
-                      <label class="text-xs font-bold text-slate-600">Athletics Category</label>
-                      <select id="ind-category" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
-                        ${ATHLETICS_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-                      </select>
-                    </div>` : ''}
+                    ${evMeta.hasCategory ? `<div>${renderCategoryField(evMeta)}</div>` : ''}
                     ${evMeta.measureLabel ? `
                     <div>
                       <label class="text-xs font-bold text-slate-600">${evMeta.measureLabel}</label>
@@ -960,12 +993,17 @@
                   </select>
                   <input id="ind-enroll" type="text" placeholder="Enrollment No." required class="neo-well px-3 py-2.5 text-sm outline-none" />
                 </div>
+                ${evMeta.categoryType === 'table-tennis' ? `
+                <div id="ind-partner-wrap" class="grid grid-cols-2 gap-2 ${indDraft.category === 'Doubles' ? '' : 'hidden'}">
+                  <input id="ind-partner-name" type="text" placeholder="Partner Full Name" ${indDraft.category === 'Doubles' ? 'required' : ''} class="neo-well px-3 py-2.5 text-sm outline-none" />
+                  <input id="ind-partner-enroll" type="text" placeholder="Partner Enrollment No." ${indDraft.category === 'Doubles' ? 'required' : ''} class="neo-well px-3 py-2.5 text-sm outline-none" />
+                </div>` : ''}
                 <div>
                   <label class="text-xs font-bold text-slate-600">Winning Position</label>
                   <select id="ind-pos" class="w-full neo-well px-3 py-2.5 text-sm mt-1 outline-none">
-                    <option value="1">1st Position</option>
-                    <option value="2">2nd Position</option>
-                    <option value="3">3rd Position</option>
+                    <option value="1" ${indDraft.position === '1' ? 'selected' : ''}>1st Position</option>
+                    <option value="2" ${indDraft.position === '2' ? 'selected' : ''}>2nd Position</option>
+                    <option value="3" ${indDraft.position === '3' ? 'selected' : ''}>3rd Position</option>
                   </select>
                 </div>
                 <button type="submit" class="neo-btn neo-btn-primary w-full">${editingIndResultId ? 'Update Result' : 'Save Winner'}</button>
@@ -981,8 +1019,8 @@
                         <div class="bg-white/80 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
                           <div class="min-w-0">
                             <span class="font-bold text-blue-700 mr-1">${posLabel(r.position)}</span>
-                            <span class="font-semibold text-slate-900">${r.name}</span>
-                            <span class="text-slate-500 ml-1">(${r.school} • ${r.enrollment})${r.performance ? ` • ${r.performance}` : ''}</span>
+                            <span class="font-semibold text-slate-900">${r.name}${r.partnerName ? ` &amp; ${escapeHtml(r.partnerName)}` : ''}</span>
+                            <span class="text-slate-500 ml-1">(${r.school} • ${r.enrollment}${r.partnerEnrollment ? `, ${escapeHtml(r.partnerEnrollment)}` : ''})${r.performance ? ` • ${r.performance}` : ''}</span>
                           </div>
                           <div class="flex gap-1 shrink-0">
                             <button type="button" onclick="adminEditIndividualResult('${r.id}')" class="neo-btn text-[11px] px-2 py-0.5 min-h-0">Edit</button>
