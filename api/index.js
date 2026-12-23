@@ -474,15 +474,18 @@ async function prepareIndividualResult(body, currentId) {
   const sameCategory = others.find(r => (r.category || '').toLowerCase() === category.toLowerCase());
   if (sameCategory) category = sameCategory.category;
 
+  // A repeat means the same name AND enrollment number. Teams (e.g. relay) may share a number.
   const lower = v => String(v || '').toLowerCase();
-  const entered = [enrollment, partnerEnrollment].filter(Boolean).map(lower);
-  if (new Set(entered).size !== entered.length) {
+  const players = r => [[r.name, r.enrollment], [r.partnerName, r.partnerEnrollment]]
+    .filter(([n]) => n)
+    .map(([n, e]) => `${lower(n)}|${lower(e)}`);
+  const entered = players({ name, enrollment, partnerName, partnerEnrollment });
+  if (isDoubles && lower(enrollment) === lower(partnerEnrollment)) {
     return { status: 400, error: 'Both doubles players have the same enrollment number.' };
   }
-  const repeated = others.some(r => (r.category || '') === category &&
-    [r.enrollment, r.partnerEnrollment].filter(Boolean).some(e => entered.includes(lower(e))));
+  const repeated = others.find(r => (r.category || '') === category && players(r).some(p => entered.includes(p)));
   if (repeated) {
-    return { status: 409, error: 'This participant already has a result in this event category.' };
+    return { status: 409, error: `${repeated.name} (${repeated.enrollment}) is already saved at position ${repeated.position} in this category.` };
   }
 
   return {
